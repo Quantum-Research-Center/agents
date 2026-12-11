@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7f4">
+  <meta name="description" content="A growing, curated map of agent research, from mathematical foundations and reasoning to swarms and safety.">
+  <title>Agents | Research map</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="map.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="wordmark" href="#top">Agents <span>/ Research map</span></a>
+    <nav aria-label="Main navigation"><a href="#directory">Directory</a><a href="#graph">Graph</a></nav>
+  </header>
+  <main>
+    <section class="intro">
+      <div class="crumb" id="top">Research field / Agents</div>
+      <h1>Agents</h1>
+      <p class="standfirst">Concepts, methods, systems, and open problems</p>
+    </section>
+
+    <section class="directory" id="directory" aria-labelledby="directory-title">
+      <div class="section-heading"><div><p class="kicker">01 — Field directory</p><h2 id="directory-title">Topics</h2></div><span class="small-note">Fields · subfields · concepts</span></div>
+      <div class="directory-grid">
+        <article class="field"><a class="field-title" href="#graph" data-focus="foundations">Agent foundations</a><div class="subfield"><h3>Concepts of agency</h3><ul><li>Agents and agency</li><li>Autonomy and situated action</li><li>Rational and bounded agents</li><li>Reactive and deliberative systems</li><li>Embodied and software agents</li><li>Agent–environment interfaces</li></ul></div><div class="subfield"><h3>Formal models</h3><ul><li>State, action, and observation</li><li>Goals, utilities, and preferences</li><li>Policies and decision rules</li><li>Partially observable agents</li><li>Belief-state models</li><li>Normative and social agents</li></ul></div></article>
+        <article class="field"><a class="field-title" href="#graph" data-focus="math">Mathematical reasoning &amp; computation</a><div class="subfield"><h3>Reasoning methods</h3><ul><li>Deductive and inductive reasoning</li><li>Abduction and causal inference</li><li>Probabilistic reasoning</li><li>Constraint satisfaction</li><li>Search and heuristic search</li><li>Planning under uncertainty</li></ul></div><div class="subfield"><h3>Computational capabilities</h3><ul><li>Algorithms and computability</li><li>Complexity and resource bounds</li><li>Theorem proving and formal methods</li><li>Optimization and operations research</li><li>Game theory and mechanism design</li><li>Limits of reasoning and scaling</li></ul></div></article>
+        <article class="field"><a class="field-title" href="#graph" data-focus="architecture">Architectures &amp; cognition</a><div class="subfield"><h3>Agent architectures</h3><ul><li>Symbolic and logic-based agents</li><li>BDI architectures</li><li>Reactive and behavior-based systems</li><li>Hybrid architectures</li><li>Hierarchical and modular agents</li><li>LLM-based agent architectures</li></ul></div><div class="subfield"><h3>Internal representations</h3><ul><li>Knowledge representation</li><li>Working and long-term memory</li><li>Retrieval and context management</li><li>World models and simulation</li><li>Metacognition and self-models</li><li>Belief update and uncertainty</li></ul></div></article>
+        <article class="field"><a class="field-title" href="#graph" data-focus="learning">Learning &amp; adaptation</a><div class="subfield"><h3>Learning paradigms</h3><ul><li>Reinforcement learning</li><li>Imitation and inverse RL</li><li>Online and continual learning</li><li>Meta-learning and transfer</li><li>Self-play and curriculum learning</li><li>Evolutionary and population methods</li></ul></div><div class="subfield"><h3>Improvement loops</h3><ul><li>Planning from experience</li><li>Human feedback</li><li>Critique and self-refinement</li><li>Skill acquisition and reuse</li><li>Reward and objective design</li><li>Learning with guarantees</li></ul></div></article>
+        <article class="field"><a class="field-title" href="#graph" data-focus="action">Tools, action &amp; environments</a><div class="subfield"><h3>Acting in the world</h3><ul><li>Tool and API use</li><li>Web and computer-use agents</li><li>Robotics and manipulation</li><li>Navigation and locomotion</li><li>Perception and grounding</li><li>Embodied and simulated agents</li></ul></div><div class="subfield"><h3>Operational systems</h3><ul><li>Task decomposition and orchestration</li><li>Long-horizon execution</li><li>Interruptions and recovery</li><li>Multi-modal interaction</li><li>Resource and latency constraints</li><li>Agent protocols and infrastructure</li></ul></div></article>
+        <article class="field"><a class="field-title" href="#graph" data-focus="swarms">Multi-agent systems &amp; swarms</a><div class="subfield"><h3>Collective organization</h3><ul><li>Cooperative and competitive agents</li><li>Coordination and joint planning</li><li>Communication and signaling</li><li>Negotiation and coalition formation</li><li>Consensus and distributed decisions</li><li>Markets and mechanism design</li></ul></div><div class="subfield"><h3>Swarm intelligence</h3><ul><li>Emergence and self-organization</li><li>Collective search and optimization</li><li>Swarm robotics</li><li>Decentralized control</li><li>Resilience and fault tolerance</li><li>Collective behavior and phase changes</li></ul></div></article>
+        <article class="field"><a class="field-title" href="#graph" data-focus="human">Human-agent interaction</a><div class="subfield"><h3>Working together</h3><ul><li>Delegation and shared autonomy</li><li>Instruction and communication</li><li>Mixed human-agent teams</li><li>Trust and reliance calibration</li><li>Transparency and explanations</li><li>Interfaces and interaction design</li></ul></div><div class="subfield"><h3>People and society</h3><ul><li>Human values and preferences</li><li>Accessibility and inclusion</li><li>Labor and organizational change</li><li>Social and cultural impacts</li><li>Collective human-agent systems</li><li>Participatory design</li></ul></div></article>
+        <article class="field"><a class="field-title" href="#graph" data-focus="evaluation">Evaluation &amp; empirical methods</a><div class="subfield"><h3>Measuring agents</h3><ul><li>Task and capability benchmarks</li><li>Long-horizon success rates</li><li>Reliability and calibration</li><li>Efficiency, cost, and latency</li><li>Robustness and generalization</li><li>Human-centered evaluation</li></ul></div><div class="subfield"><h3>Research practice</h3><ul><li>Experimental design and ablations</li><li>Reproducibility and reporting</li><li>Simulators and test environments</li><li>Agent observability and traces</li><li>Dataset and benchmark validity</li><li>Field and deployment studies</li></ul></div></article>
+        <article class="field"><a class="field-title" href="#graph" data-focus="safety">Safety, security &amp; governance</a><div class="subfield"><h3>Technical safety</h3><ul><li>Specification and verification</li><li>Control and corrigibility</li><li>Oversight and human intervention</li><li>Robustness to distribution shift</li><li>Privacy and data boundaries</li><li>Cybersecurity and tool abuse</li></ul></div><div class="subfield"><h3>Risk and accountability</h3><ul><li>Misuse and threat modeling</li><li>Value alignment and preference learning</li><li>Auditing and incident response</li><li>Accountability and liability</li><li>Standards and governance</li><li>Safety cases and deployment limits</li></ul></div></article>
+      </div>
+    </section>
+
+    <section class="graph-section" id="graph" aria-labelledby="graph-title">
+      <div class="section-heading"><div><p class="kicker">02 — Knowledge graph</p><h2 id="graph-title">Relations between fields</h2></div><span class="small-note">Select a field to trace connections</span></div>
+      <div class="graph-controls" aria-label="Graph layers">
+        <label><input type="checkbox" data-layer="fields" checked> Fields</label>
+        <label><input type="checkbox" data-layer="connections" checked> Connections</label>
+        <label><input type="checkbox" data-layer="topics"> Topic labels</label>
+      </div>
+      <div class="graph-frame"><svg id="agent-graph" viewBox="0 0 1100 670" role="img" aria-label="Interactive knowledge graph of agent research fields. Connections organize broad areas into related research fields."></svg></div>
+      <p class="graph-note">Related areas share methods, objects of study, or research questions. The graph is a navigation aid; the directory above provides the text index.</p>
+      <noscript><p class="noscript">The interactive graph needs JavaScript. All mapped topics are available in the directory above.</p></noscript>
+    </section>
+
+    <section class="about" id="about"><p class="kicker">Scope</p><p>Agent research draws on artificial intelligence, mathematics, control, robotics, economics, cognitive science, and human-computer interaction. Its objects range from individual decision-making systems to distributed collectives and human-agent organizations. The companion implementation project is <a href="https://github.com/drmithileshkumar/agentic">Agentic ↗</a>.</p></section>
+  </main>
+  <footer><span>Agents · Research field map</span><span>Directory and graph</span></footer>
+</body>
+</html>
