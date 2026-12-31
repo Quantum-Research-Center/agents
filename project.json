@@ -1,5 +1,6 @@
 {
   "title": "Agents",
-  "objective": "To understand the principles of artificial agency, from reasoning and memory to cooperation, and to establish by proof and evaluation what agents can do, above all in mathematics.",
-  "description": "A directory of research on artificial agents, including mathematical reasoning, collaboration between agents and evaluation methods."
+  "objective": "Find the least risk an agent must take to complete a task under limits on information, time and oversight. Prove when a guarantee is possible and construct counterexamples when it fails.",
+  "description": "A mathematical framework for agent safety, with an interactive model of delayed review, proofs, research questions and an annotated literature map.",
+  "question": "When can we guarantee that an agent will act safely?"
 }

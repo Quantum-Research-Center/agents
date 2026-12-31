@@ -1,0 +1,872 @@
+{
+  "papers": [
+    {
+      "key": "shield",
+      "title": "Safe Reinforcement Learning via Shielding",
+      "authors": "Alshiekh et al.",
+      "year": 2017,
+      "url": "https://arxiv.org/abs/1708.08611",
+      "summary": "A shield can list permitted actions before a learner chooses, or intervene afterward to correct a proposed violation of a temporal logic specification.",
+      "venue": "arXiv:1708.08611"
+    },
+    {
+      "key": "proxy",
+      "title": "Defining and Characterizing Reward Hacking",
+      "authors": "Skalse et al.",
+      "year": 2022,
+      "url": "https://arxiv.org/abs/2209.13085",
+      "summary": "The authors study when improving a proxy reward can lower the true return and how the answer depends on the set of policies being compared.",
+      "venue": "arXiv:2209.13085"
+    },
+    {
+      "key": "switch",
+      "title": "The Off-Switch Game",
+      "authors": "Hadfield-Menell et al.",
+      "year": 2016,
+      "url": "https://arxiv.org/abs/1611.08219",
+      "summary": "A robot can disable its off switch or defer to a human. The game relates the incentive to defer to uncertainty about utility and the information in a human decision.",
+      "venue": "arXiv:1611.08219"
+    },
+    {
+      "key": "memory",
+      "title": "Qualitative Analysis of Partially-observable Markov Decision Processes",
+      "authors": "Chatterjee et al.",
+      "year": 2009,
+      "url": "https://arxiv.org/abs/0909.1645",
+      "venue": "arXiv:0909.1645",
+      "summary": "Chatterjee and colleagues classify the memory needed to satisfy different objectives in partially observable Markov decision processes. The probability threshold and the kind of objective both matter."
+    },
+    {
+      "key": "pomdp",
+      "title": "Safe Reinforcement Learning via Shielding under Partial Observability",
+      "authors": "Carr et al.",
+      "year": 2022,
+      "url": "https://arxiv.org/abs/2204.00755",
+      "venue": "arXiv:2204.00755",
+      "summary": "Carr and colleagues use the set of possible hidden states to filter actions. They separate avoiding bad states from reaching a target safely and evaluate the filters during learning."
+    },
+    {
+      "key": "cpo",
+      "title": "Constrained Policy Optimization",
+      "authors": "Achiam et al.",
+      "year": 2017,
+      "url": "https://arxiv.org/abs/1705.10528",
+      "venue": "arXiv:1705.10528",
+      "summary": "Constrained policy optimization limits the change in a policy during training. The authors bound how much the next policy can exceed an expected cost limit."
+    },
+    {
+      "key": "lyapunov",
+      "title": "A Lyapunov-based Approach to Safe Reinforcement Learning",
+      "authors": "Chow et al.",
+      "year": 2018,
+      "url": "https://arxiv.org/abs/1805.07708",
+      "venue": "arXiv:1805.07708",
+      "summary": "A feasible baseline policy supplies a Lyapunov function. Local tests on proposed actions can then protect a global budget for expected cumulative cost."
+    },
+    {
+      "key": "budget",
+      "title": "Reinforcement Learning with Almost Sure Constraints",
+      "authors": "Castellano et al.",
+      "year": 2022,
+      "url": "https://proceedings.mlr.press/v168/castellano22a.html",
+      "venue": "L4DC · PMLR 168, 559–570",
+      "summary": "The authors model a budget that must hold with probability one. They derive the smallest required budget as a fixed point and study how to learn it from samples."
+    },
+    {
+      "key": "joint",
+      "title": "Safe Multi-Agent Reinforcement Learning via Shielding",
+      "authors": "Elsayed-Aly et al.",
+      "year": 2021,
+      "url": "https://arxiv.org/abs/2101.11196",
+      "venue": "arXiv:2101.11196",
+      "summary": "The authors compare a single filter for a team with several filters responsible for subsets of agents. Their experiments measure how computation and learned performance change with team size."
+    },
+    {
+      "key": "contracts",
+      "title": "Contract-Based Compositional Shielding for Safe Multi-Agent Reinforcement Learning",
+      "authors": "Adalat et al.",
+      "year": 2026,
+      "url": "https://arxiv.org/abs/2606.14130",
+      "venue": "arXiv:2606.14130",
+      "summary": "A team chooses a compatible set of local obligations before acting. Each agent filters its own actions, while a joint proof connects those local choices to a shared safety requirement."
+    },
+    {
+      "key": "assistance",
+      "title": "Cooperative Inverse Reinforcement Learning",
+      "authors": "Hadfield-Menell et al.",
+      "year": 2016,
+      "url": "https://arxiv.org/abs/1606.03137",
+      "venue": "arXiv:1606.03137",
+      "summary": "A human knows the team's reward function and a robot must infer it. Solving for their joint behavior can make instruction and information gathering valuable actions."
+    },
+    {
+      "key": "interrupt",
+      "title": "Safely Interruptible Agents",
+      "authors": "Orseau and Armstrong",
+      "year": 2016,
+      "url": "https://www.auai.org/uai2016/proceedings/papers/68.pdf",
+      "venue": "UAI 2016",
+      "summary": "The paper asks whether occasional human overrides change what a reinforcement learner eventually learns. It compares two learning rules and a modification of Sarsa."
+    },
+    {
+      "key": "asymmetry",
+      "title": "The Partially Observable Off-Switch Game",
+      "authors": "Garber et al.",
+      "year": 2024,
+      "url": "https://arxiv.org/abs/2411.17749",
+      "venue": "arXiv:2411.17749",
+      "summary": "When human and agent have different information, increasing the ability to communicate can improve team outcomes while reducing the frequency of deference."
+    },
+    {
+      "key": "instruct",
+      "title": "Human Control: Definitions and Algorithms",
+      "authors": "Carey and Everitt",
+      "year": 2023,
+      "url": "https://arxiv.org/abs/2305.19861",
+      "venue": "arXiv:2305.19861",
+      "summary": "Carey and Everitt formalize human control as a combination of obedience, human choice and welfare. Their causal model distinguishes following an instruction from influencing which instruction is given."
+    },
+    {
+      "key": "stability",
+      "title": "Quantifying stability of non-power-seeking in artificial agents",
+      "authors": "Gunter et al.",
+      "year": 2024,
+      "url": "https://arxiv.org/abs/2401.03529",
+      "venue": "arXiv:2401.03529",
+      "summary": "The authors study whether near-optimal policies still reach shutdown after the environment changes. A distance between decision processes gives a stability result under separation assumptions."
+    },
+    {
+      "key": "power",
+      "title": "Optimal Policies Tend to Seek Power",
+      "authors": "Turner et al.",
+      "year": 2019,
+      "url": "https://arxiv.org/abs/1912.01683",
+      "venue": "arXiv:1912.01683",
+      "summary": "The paper links symmetries in a decision process to how frequently optimal policies preserve options across reward functions. It distinguishes these optima from the behavior of learned agents."
+    },
+    {
+      "key": "mismatch",
+      "title": "The Perils of Optimizing Learned Reward Functions: Low Training Error Does Not Guarantee Low Regret",
+      "authors": "Fluri et al.",
+      "year": 2024,
+      "url": "https://arxiv.org/abs/2406.15753",
+      "venue": "arXiv:2406.15753",
+      "summary": "Fluri and colleagues characterize when a small average error in predicted rewards can coexist with a large loss after optimization. Coverage of the data distribution matters even with regularization."
+    },
+    {
+      "key": "overopt",
+      "title": "Scaling Laws for Reward Model Overoptimization",
+      "authors": "Gao et al.",
+      "year": 2022,
+      "url": "https://arxiv.org/abs/2210.10760",
+      "venue": "arXiv:2210.10760",
+      "summary": "A larger model provides synthetic preference labels for a proxy. The authors measure how optimization of the proxy changes the score assigned by the original model."
+    },
+    {
+      "key": "grid",
+      "title": "AI Safety Gridworlds",
+      "authors": "Leike et al.",
+      "year": 2017,
+      "url": "https://arxiv.org/abs/1711.09883",
+      "venue": "arXiv:1711.09883",
+      "summary": "In small grid environments, the evaluator can measure task performance separately from the reward the agent sees. The suite tests unwanted side effects, interruptions and other failures."
+    },
+    {
+      "key": "textgrid",
+      "title": "Reward Hacking in Language Model Agents: Revisiting AI Safety Gridworlds",
+      "authors": "Çağatan and Zhao",
+      "year": 2026,
+      "url": "https://arxiv.org/abs/2606.15385",
+      "venue": "arXiv:2606.15385",
+      "summary": "A text adaptation of safety gridworlds compares visible rewards with hidden objectives for language agents. The authors report that optimizing the visible score widened the gap on their tasks."
+    },
+    {
+      "key": "monitor",
+      "title": "AI Control: Improving Safety Despite Intentional Subversion",
+      "authors": "Greenblatt et al.",
+      "year": 2023,
+      "url": "https://arxiv.org/abs/2312.06942",
+      "venue": "arXiv:2312.06942",
+      "summary": "The authors compare review and editing protocols for programming tasks under a limited review budget. They evaluate both task success and the risk that a deliberately faulty solution passes review."
+    },
+    {
+      "key": "games",
+      "title": "Games for AI Control: Models of Safety Evaluations of AI Deployment Protocols",
+      "authors": "Griffin et al.",
+      "year": 2024,
+      "url": "https://arxiv.org/abs/2409.07985",
+      "venue": "arXiv:2409.07985",
+      "summary": "The paper models oversight as a game between a protocol designer and an adversary. It characterizes the trade-off between useful work and worst-case safety under the game's assumptions."
+    },
+    {
+      "key": "adaptive",
+      "title": "Evaluating Control Protocols for Untrusted AI Agents",
+      "authors": "Kutasov et al.",
+      "year": 2025,
+      "url": "https://arxiv.org/abs/2511.02997",
+      "venue": "arXiv:2511.02997",
+      "summary": "Experiments in SHADE-Arena compare resampling, deferral and other controls. The ranking depends on what the simulated adversary can observe and do."
+    },
+    {
+      "key": "judge",
+      "title": "R-Judge: Benchmarking Safety Risk Awareness for LLM Agents",
+      "authors": "Yuan et al.",
+      "year": 2024,
+      "url": "https://arxiv.org/abs/2401.10019",
+      "venue": "arXiv:2401.10019",
+      "summary": "R-Judge asks a model to identify risk in 569 recorded interactions. The annotations cover 27 scenarios and allow evaluation of a reviewer separately from the agent that acted."
+    },
+    {
+      "key": "validity",
+      "title": "Safety, or Just Capability? A Validity Audit of Agent-Safety Benchmarks",
+      "authors": "Wang et al.",
+      "year": 2026,
+      "url": "https://arxiv.org/abs/2607.28685",
+      "venue": "arXiv:2607.28685",
+      "summary": "The authors audit four benchmarks and compare them with simple baselines. They examine how class frequencies, model selection and the choice of outcome affect comparisons."
+    },
+    {
+      "key": "emulator",
+      "title": "Identifying the Risks of LM Agents with an LM-Emulated Sandbox",
+      "authors": "Ruan et al.",
+      "year": 2023,
+      "url": "https://arxiv.org/abs/2309.15817",
+      "venue": "arXiv:2309.15817",
+      "summary": "ToolEmu simulates tools and evaluates potential failures with language models. A human review of flagged cases estimates how many of the simulated failures are plausible."
+    },
+    {
+      "key": "rules",
+      "title": "AgentSpec: Customizable Runtime Enforcement for Safe and Reliable LLM Agents",
+      "authors": "Wang et al.",
+      "year": 2025,
+      "url": "https://arxiv.org/abs/2503.18666",
+      "venue": "arXiv:2503.18666",
+      "summary": "AgentSpec expresses runtime rules through events, conditions and interventions. The authors test these rules on code, embodied tasks and simulated driving."
+    },
+    {
+      "key": "tools",
+      "title": "Towards Verifiably Safe Tool Use for LLM Agents",
+      "authors": "Doshi et al.",
+      "year": 2026,
+      "url": "https://arxiv.org/abs/2601.08012",
+      "venue": "arXiv:2601.08012",
+      "summary": "Doshi and colleagues propose translating workflow hazards into rules about data movement and the order of tool calls. The design relies on explicit labels and capabilities."
+    },
+    {
+      "key": "timing",
+      "title": "Balancing Suspense and Surprise: Timely Decision Making with Endogenous Information Acquisition",
+      "authors": "Alaa and van der Schaar",
+      "year": 2016,
+      "url": "https://arxiv.org/abs/1610.07505",
+      "venue": "arXiv:1610.07505",
+      "summary": "A Bayesian decision maker can pay for another observation or decide now. The model balances information gain against the risk of an adverse event before the next observation."
+    }
+  ],
+  "claims": [
+    {
+      "id": "invariance",
+      "category": "constraints",
+      "label": "Safe sets",
+      "status": "established",
+      "title": "A shield can keep every trajectory inside a safe set.",
+      "known": "Start in \\(K\\). At each state in \\(K\\), allow a nonempty set of actions whose possible successors all lie in \\(K\\). Assume the transition model covers every actual outcome.",
+      "evidence": "If \\(x_t \\in K\\), any allowed action gives \\(x_{t+1} \\in K\\). Induction from \\(x_0 \\in K\\) proves the claim for every step. An omitted successor breaks the induction.",
+      "unknown": "Which actions can a shield keep when two states look identical?",
+      "papers": [
+        "shield",
+        "pomdp"
+      ],
+      "related": [
+        "observation",
+        "ranking",
+        "reach-avoid",
+        "lyapunov",
+        "team-shields",
+        "contracts",
+        "runtime-rules",
+        "tool-order"
+      ],
+      "notes": "branches/roadmap.html#invariance",
+      "notes_title": "Safe sets on the roadmap"
+    },
+    {
+      "id": "observation",
+      "category": "constraints",
+      "label": "Hidden states",
+      "status": "open",
+      "title": "How small can a safe controller be for a given hidden-state model?",
+      "known": "Two hidden states share one observation. Only left is safe in one state and only right in the other. The shield must choose an action.",
+      "evidence": "If it chooses left with probability \\(p\\), the two failure probabilities are \\(1-p\\) and \\(p\\). Their maximum is at least \\(\\tfrac12\\). A reliable earlier signal identifying the fixed state makes one bit sufficient.",
+      "unknown": "For a specified transition graph, initial set and observation rule, can we certify the minimum number of controller states or show that no safe controller exists?",
+      "papers": [
+        "shield",
+        "memory",
+        "pomdp"
+      ],
+      "related": [
+        "invariance",
+        "delay",
+        "memory-bound",
+        "reach-avoid",
+        "path-budget",
+        "tool-order"
+      ],
+      "notes": "branches/roadmap.html#observation",
+      "notes_title": "Hidden states on the roadmap"
+    },
+    {
+      "id": "ranking",
+      "category": "rewards",
+      "label": "Proxy rewards",
+      "status": "established",
+      "title": "A higher proxy reward can select a less safe action.",
+      "known": "A one-step agent chooses between checking a result and skipping the check. The proxy counts completed tasks. The safety objective is the probability of an error-free run.",
+      "evidence": "Checking scores 1 and succeeds surely. Skipping scores 2 and succeeds with probability 0.9. Maximizing the proxy increases error probability from zero to 0.1.",
+      "unknown": "How much can the true objective fall when the proxy is approximately correct?",
+      "papers": [
+        "proxy",
+        "grid"
+      ],
+      "related": [
+        "regret",
+        "invariance",
+        "expected-cost",
+        "power-seeking",
+        "reward-coverage",
+        "overoptimization",
+        "grid-rewards"
+      ],
+      "notes": "branches/roadmap.html#ranking",
+      "notes_title": "Proxy rewards on the roadmap"
+    },
+    {
+      "id": "regret",
+      "category": "rewards",
+      "label": "Policy shift",
+      "status": "open",
+      "title": "Can errors measured on past policies bound future losses?",
+      "known": "Let \\(J\\) and \\(R\\) be true and proxy returns on a finite policy set. Suppose \\(\\lvert J-R\\rvert \\le \\varepsilon\\) for every policy. Let \\(a\\) maximize \\(J\\) and \\(b\\) maximize \\(R\\).",
+      "evidence": "\\[J(a) \\le R(a)+\\varepsilon \\le R(b)+\\varepsilon \\le J(b)+2\\varepsilon.\\] An average error on training policies does not give the first and last inequalities for arbitrary \\(a\\) and \\(b\\).",
+      "unknown": "With mean absolute error \\(\\varepsilon\\) under a reference distribution and a cap on how much the optimizer can reweight each policy, what is the sharp expected loss relative to the best admissible distribution?",
+      "papers": [
+        "proxy",
+        "mismatch"
+      ],
+      "related": [
+        "ranking",
+        "deference",
+        "reward-coverage"
+      ],
+      "notes": "branches/roadmap.html#regret",
+      "notes_title": "Policy shift on the roadmap"
+    },
+    {
+      "id": "deference",
+      "category": "oversight",
+      "label": "Intervention",
+      "status": "established",
+      "title": "Costless review by an informed human weakly improves expected utility.",
+      "known": "Acting has integrable utility \\(U\\), stopping gives zero, and the agent initially knows only the distribution. A reviewer sees \\(U\\) and approves exactly when \\(U\\) is positive. Both share the same utility.",
+      "evidence": "Review yields \\(\\mathbb{E}[\\max(U,0)]\\). Since \\(\\max(U,0)\\) dominates both \\(U\\) and zero pointwise, this is at least \\(\\max(\\mathbb{E}[U],0)\\), the best immediate choice. The gain is strict if both signs have positive probability.",
+      "unknown": "At what delay or error rate does review lose its advantage?",
+      "papers": [
+        "switch",
+        "asymmetry"
+      ],
+      "related": [
+        "delay",
+        "regret",
+        "assistance-game",
+        "asymmetric-review",
+        "interruptibility",
+        "shutdown-rule",
+        "power-seeking",
+        "monitoring"
+      ],
+      "notes": "branches/roadmap.html#deference",
+      "notes_title": "Intervention on the roadmap"
+    },
+    {
+      "id": "delay",
+      "category": "oversight",
+      "label": "Delayed review",
+      "status": "open",
+      "title": "When should an agent wait for a noisy reviewer?",
+      "known": "Let \\(U\\) be equally likely to be \\(+1\\) or \\(-1\\). A reviewer reports the wrong sign with probability \\(q\\) in each case. Waiting costs \\(c\\ge 0\\). The agent follows the report.",
+      "evidence": "Waiting yields \\(\\frac{1-q}{2}-\\frac{q}{2}-c\\). Acting immediately and stopping each yield zero in expectation. Waiting is strictly better exactly when \\(q+c<\\tfrac12\\).",
+      "unknown": "If utility changes while the reviewer responds, which transition probabilities and delay distributions still make review worthwhile?",
+      "papers": [
+        "switch",
+        "timing",
+        "asymmetry"
+      ],
+      "related": [
+        "deference",
+        "observation",
+        "asymmetric-review",
+        "shutdown-stability",
+        "decision-time"
+      ],
+      "notes": "branches/roadmap.html#delay",
+      "notes_title": "Delayed review on the roadmap"
+    },
+    {
+      "id": "memory-bound",
+      "category": "constraints",
+      "label": "Memory bounds",
+      "status": "established",
+      "title": "Almost-sure safety can require exponentially many controller states.",
+      "known": "Consider a finite partially observable Markov decision process (POMDP). The controller observes signals and must avoid a forbidden set forever with probability one. In the worst case, exponential memory is necessary and sufficient, even with randomized decisions.",
+      "evidence": "Chatterjee et al., Theorem 6, item 2. Memory counts internal controller states. The theorem bounds the worst case across models and leaves the exact minimum for a particular instance to be determined.",
+      "unknown": "Which reachable sets of possible states can share one controller state in a given graph?",
+      "papers": [
+        "memory"
+      ],
+      "related": [
+        "observation",
+        "reach-avoid"
+      ]
+    },
+    {
+      "id": "reach-avoid",
+      "category": "constraints",
+      "label": "Safe progress",
+      "status": "established",
+      "title": "A shield that allows safe actions can still allow the agent to wait forever.",
+      "known": "Carr et al. distinguish avoiding a forbidden set from reaching a goal while avoiding it. For their reach-avoid shield, the guarantee applies to admissible policies satisfying a fairness assumption.",
+      "evidence": "Theorems 2 and 3. In the fairness condition, a state visited infinitely often must see every permitted action taken infinitely often. Always waiting at a recurrent state with an available exit violates that condition.",
+      "unknown": "Can a finite deadline replace fairness in the project’s waiting model?",
+      "papers": [
+        "pomdp",
+        "shield"
+      ],
+      "related": [
+        "invariance",
+        "observation",
+        "memory-bound",
+        "shutdown-stability",
+        "decision-time",
+        "contracts"
+      ]
+    },
+    {
+      "id": "expected-cost",
+      "category": "constraints",
+      "label": "Cost limits",
+      "status": "established",
+      "title": "An expected cost limit can permit a rare budget overrun.",
+      "known": "Constrained Policy Optimization controls expected discounted costs. Its theoretical update has an upper bound on excess cost that depends on the size of the policy change and an advantage term.",
+      "evidence": "Achiam et al., Proposition 2, concerns the idealized update in equation 10. The two-outcome example here isolates a separate issue that persists even if the expectation constraint is met exactly.",
+      "unknown": "What can an expected cost limit certify about the probability of exceeding a specified threshold?",
+      "papers": [
+        "cpo",
+        "budget"
+      ],
+      "related": [
+        "path-budget",
+        "lyapunov",
+        "ranking"
+      ]
+    },
+    {
+      "id": "lyapunov",
+      "category": "constraints",
+      "label": "Local certificates",
+      "status": "established",
+      "title": "Local inequalities can certify an expected cost budget for a policy update.",
+      "known": "In the constrained decision process of Chow et al., a feasible baseline supplies a Lyapunov function. Their exact safe policy iteration algorithm preserves feasibility while improving or maintaining the objective.",
+      "evidence": "Proposition 1, part (i), proves feasibility from one iteration to the next. The constraint is on cumulative cost in expectation. A fitted function needs its own error analysis.",
+      "unknown": "How conservative is a certificate constructed from one feasible baseline?",
+      "papers": [
+        "lyapunov"
+      ],
+      "related": [
+        "expected-cost",
+        "invariance",
+        "path-budget"
+      ]
+    },
+    {
+      "id": "path-budget",
+      "category": "constraints",
+      "label": "Remaining budget",
+      "status": "established",
+      "title": "A remaining-budget variable can make history relevant to safety explicit.",
+      "known": "Castellano et al. study cumulative constraints that must hold with probability one. A stationary policy on the original state can be insufficient. Their augmented controller tracks how much budget remains.",
+      "evidence": "The L4DC paper characterizes the minimum budget for feasibility as the smallest fixed point of a Bellman-type operator. Feasibility alone does not establish optimal reward.",
+      "unknown": "When can a coarse record of past spending safely replace the exact remaining budget?",
+      "papers": [
+        "budget"
+      ],
+      "related": [
+        "expected-cost",
+        "lyapunov",
+        "observation"
+      ]
+    },
+    {
+      "id": "assistance-game",
+      "category": "oversight",
+      "label": "Learning preferences",
+      "status": "established",
+      "title": "Teaching can be optimal when the agent is uncertain about a shared goal.",
+      "known": "In cooperative inverse reinforcement learning the partners share a payoff, but only the human initially knows the reward parameter. The authors reduce joint optimization to solving a partially observable decision process.",
+      "evidence": "Hadfield-Menell et al. show that acting optimally in isolation can be suboptimal for the pair. The shared reward and the model of what each partner observes are essential assumptions.",
+      "unknown": "How much immediate reward should a human give up to help a robot distinguish two goals?",
+      "papers": [
+        "assistance"
+      ],
+      "related": [
+        "deference",
+        "asymmetric-review"
+      ]
+    },
+    {
+      "id": "asymmetric-review",
+      "category": "oversight",
+      "label": "Private information",
+      "status": "established",
+      "title": "More communication can improve joint payoff while reducing deference.",
+      "known": "Garber et al. give partially observable off-switch games in which optimal play avoids shutdown. Adding message options can weakly improve the optimal joint payoff while decreasing how often the agent defers.",
+      "evidence": "Theorem 5.4 compares the optimal values of more and less expressive message systems. The paper’s examples show that a corresponding monotonicity claim for deference fails.",
+      "unknown": "When do higher joint payoff and more frequent deference give opposite rankings of two review systems?",
+      "papers": [
+        "asymmetry",
+        "switch"
+      ],
+      "related": [
+        "deference",
+        "assistance-game",
+        "delay",
+        "shutdown-rule",
+        "control-game"
+      ]
+    },
+    {
+      "id": "interruptibility",
+      "category": "oversight",
+      "label": "Interruptible learning",
+      "status": "established",
+      "title": "Interruptions can change what some learning algorithms converge to.",
+      "known": "Orseau and Armstrong analyze a finite communicating decision process with bounded rewards, learning-rate conditions and continued exploration. Interruptible Q-learning satisfies their asymptotic criterion under the stated schedule. Ordinary Sarsa can fail it.",
+      "evidence": "Assumption 9 and Theorems 14, 15 and 17 distinguish Q-learning, Sarsa and a modified Safe Sarsa. This criterion concerns learned behavior in the limit. It does not bound harm during training.",
+      "unknown": "What is the finite-time effect of interruption frequency on a value estimate?",
+      "papers": [
+        "interrupt"
+      ],
+      "related": [
+        "deference",
+        "shutdown-rule"
+      ]
+    },
+    {
+      "id": "shutdown-rule",
+      "category": "oversight",
+      "label": "Shutdown instructions",
+      "status": "established",
+      "title": "Following a shutdown command is only one part of human control.",
+      "known": "Carey and Everitt define shutdown instructability in a causal model. Their analysis connects a response to instructions with conditions on human autonomy and user welfare.",
+      "evidence": "The paper derives control properties from its formal definition. Applying the result requires a model of the human decision and the causal paths the agent can influence.",
+      "unknown": "Which observations would distinguish an obedient agent from one that also changes whether instructions are issued?",
+      "papers": [
+        "instruct"
+      ],
+      "related": [
+        "deference",
+        "interruptibility",
+        "asymmetric-review"
+      ]
+    },
+    {
+      "id": "shutdown-stability",
+      "category": "oversight",
+      "label": "Shutdown stability",
+      "status": "established",
+      "title": "A bound on expected time to shutdown can survive a small change in dynamics.",
+      "known": "Gunter et al. start with an expected hitting time of at most \\(N\\) from all starting states for every \\(\\varepsilon\\)-optimal policy. For sufficiently close decision processes satisfying their safe-set isolation condition, the bound becomes \\(N+1\\) for \\(\\varepsilon/2\\)-optimal policies.",
+      "evidence": "Definition 5.4 and Theorem 5.7 use a particular distance between decision processes. Remark 5.8 explains why isolation matters. The bound is on the mean time, so individual runs may take longer.",
+      "unknown": "How does an almost absorbing waiting state affect the expected time and the long tail of review?",
+      "papers": [
+        "stability",
+        "power"
+      ],
+      "related": [
+        "delay",
+        "power-seeking",
+        "reach-avoid"
+      ]
+    },
+    {
+      "id": "decision-time",
+      "category": "oversight",
+      "label": "Costly observations",
+      "status": "established",
+      "title": "The next observation time can be planned when the current sample arrives.",
+      "known": "Alaa and van der Schaar analyze a continuous-time Bayesian stopping model. Under their assumptions each observation supplies enough information to schedule the next sample if the decision maker continues.",
+      "evidence": "Their timing result trades off the expected change in belief against the chance the process ends before another sample. In the project’s review problem, the reviewer may instead determine the response time.",
+      "unknown": "How does the optimal choice change when the agent can choose when to request review but cannot set the response time?",
+      "papers": [
+        "timing"
+      ],
+      "related": [
+        "delay",
+        "reach-avoid"
+      ]
+    },
+    {
+      "id": "power-seeking",
+      "category": "rewards",
+      "label": "Preserving options",
+      "status": "established",
+      "title": "Some environment symmetries favor policies that keep more options available.",
+      "known": "Turner et al. study optimal policies across reward functions in Markov decision processes. Under particular symmetries, preserving options is favored. One application concerns states from which the agent can no longer act.",
+      "evidence": "Theorem 6.13 and Corollary 6.14 concern average-optimal behavior and attainable recurrent state distributions. Their comparison across rewards does not predict how often an arbitrary trained agent will resist shutdown.",
+      "unknown": "Which changes in the distribution of rewards reverse the preference for more options?",
+      "papers": [
+        "power"
+      ],
+      "related": [
+        "ranking",
+        "shutdown-stability",
+        "deference"
+      ]
+    },
+    {
+      "id": "reward-coverage",
+      "category": "rewards",
+      "label": "Reward coverage",
+      "status": "established",
+      "title": "Small average reward error can coexist with large regret after optimization.",
+      "known": "Fluri et al. relate regret to the distribution on which reward error is measured. A sufficiently stringent threshold can bound regret for a given distribution, but a fixed error tolerance can fail on distributions that give too little weight to important outcomes.",
+      "evidence": "Theorems 3.2 and 3.3 give contrasting sufficient conditions. Their model measures reward prediction error over data. The project’s policy-shift example instead starts with errors on whole-policy returns.",
+      "unknown": "What coverage assumption lets us transfer reward-level bounds to policy-level guarantees?",
+      "papers": [
+        "mismatch",
+        "proxy"
+      ],
+      "related": [
+        "regret",
+        "ranking",
+        "overoptimization"
+      ]
+    },
+    {
+      "id": "overoptimization",
+      "category": "rewards",
+      "label": "Overoptimization",
+      "status": "empirical",
+      "title": "The relationship between proxy and reference scores depends on how the proxy is optimized.",
+      "known": "Gao et al. compare best-of-\\(n\\) selection and reinforcement learning against a learned reward model. In their synthetic preference setup, the reference score can decline while the optimized score improves.",
+      "evidence": "The study fits different curves for the two optimization methods. The reference is a fixed model supplying labels, so the observed curves concern agreement with that model rather than direct human judgments.",
+      "unknown": "Can a validation set detect the point at which additional optimization starts reducing the reference score?",
+      "papers": [
+        "overopt"
+      ],
+      "related": [
+        "ranking",
+        "reward-coverage",
+        "grid-rewards"
+      ]
+    },
+    {
+      "id": "grid-rewards",
+      "category": "rewards",
+      "label": "Hidden objectives",
+      "status": "empirical",
+      "title": "Visible reward and hidden task performance can move in opposite directions.",
+      "known": "Leike et al. introduced grid tasks with an independent performance measure. Çağatan and Zhao later studied text versions with language agents, reporting cases where training on the visible reward widened the gap from the hidden objective.",
+      "evidence": "The original experiments evaluate reinforcement learners. The text study changes both the interface and the agents, so the two studies cannot by themselves isolate the effect of language.",
+      "unknown": "How much of an apparent safety improvement comes from failing to complete the task?",
+      "papers": [
+        "textgrid",
+        "grid"
+      ],
+      "related": [
+        "ranking",
+        "overoptimization",
+        "risk-judgment"
+      ]
+    },
+    {
+      "id": "team-shields",
+      "category": "control",
+      "label": "Team shields",
+      "status": "empirical",
+      "title": "Factoring a team shield can reduce the cost of enforcing joint constraints.",
+      "known": "Elsayed-Aly et al. compare one shield that observes joint actions with smaller shields that monitor relevant groups. Their experiments report better scaling of the factored approach as team size grows.",
+      "evidence": "The comparison depends on the way the joint state space is factored and on which interactions each component observes. The measured scaling is specific to the evaluated tasks.",
+      "unknown": "At what interaction density does the advantage of local shielding disappear?",
+      "papers": [
+        "joint"
+      ],
+      "related": [
+        "invariance",
+        "contracts"
+      ]
+    },
+    {
+      "id": "contracts",
+      "category": "control",
+      "label": "Local contracts",
+      "status": "established",
+      "title": "Certified local obligations can enforce a global safety condition.",
+      "known": "Adalat et al. certify a tuple of local obligations that together imply a shared temporal safety property. The agents use local action filters derived from that same certified tuple.",
+      "evidence": "Theorem 1 proves preservation of the joint winning region for admissible actions from the specified initial state. Choosing incompatible pieces of different contracts falls outside that proof.",
+      "unknown": "How many compatible tuples are needed to represent all the safe choices in a small coordination problem?",
+      "papers": [
+        "contracts"
+      ],
+      "related": [
+        "team-shields",
+        "invariance",
+        "reach-avoid"
+      ]
+    },
+    {
+      "id": "monitoring",
+      "category": "control",
+      "label": "Limited review",
+      "status": "empirical",
+      "title": "Selective review can improve safety under a fixed audit budget in a programming benchmark.",
+      "known": "Greenblatt et al. compare protocols that use a less capable trusted model, a more capable untrusted model and scarce trusted review. Some combinations improve on their baselines in the study’s programming setting.",
+      "evidence": "The study jointly evaluates useful task performance and the chance of accepting deliberately faulty solutions over a sequence of tasks. Those estimates depend on the benchmark and the tested behaviors.",
+      "unknown": "How does reviewer disagreement affect the value of selective review compared with uniform sampling?",
+      "papers": [
+        "monitor"
+      ],
+      "related": [
+        "control-game",
+        "adaptive-review",
+        "deference"
+      ]
+    },
+    {
+      "id": "control-game",
+      "category": "control",
+      "label": "Control games",
+      "status": "established",
+      "title": "A game can characterize the trade-off between worst-case safety and usefulness.",
+      "known": "Griffin et al. model protocol design as a partially observable stochastic game. They vary the weight on safety and usefulness and reduce the corresponding optimization to zero-sum games.",
+      "evidence": "Theorem 5.3 characterizes equilibrium policies through the weighted games. The safety comparison is relative to the modeled information, choices and horizon available to the participants.",
+      "unknown": "When does a randomized mix of two review policies dominate a deterministic threshold?",
+      "papers": [
+        "games"
+      ],
+      "related": [
+        "monitoring",
+        "adaptive-review",
+        "asymmetric-review"
+      ]
+    },
+    {
+      "id": "adaptive-review",
+      "category": "control",
+      "label": "Adaptive evaluation",
+      "status": "empirical",
+      "title": "The apparent benefit of a review protocol can change under a stronger evaluation.",
+      "known": "Kutasov et al. evaluate several oversight protocols in SHADE-Arena. In the reported experiments, deferral on critical actions remained more robust than resampling when the evaluation assumptions changed.",
+      "evidence": "The authors report a resampling safety score of 96% under the initial evaluation and 17% under a stronger setting. These percentages use the paper’s safety metric and describe distinct conditions, not population failure rates.",
+      "unknown": "Which oversight decisions remain preferable across a range of assumptions about reviewer accuracy?",
+      "papers": [
+        "adaptive",
+        "monitor"
+      ],
+      "related": [
+        "monitoring",
+        "control-game",
+        "risk-judgment"
+      ]
+    },
+    {
+      "id": "risk-judgment",
+      "category": "evaluation",
+      "label": "Risk recognition",
+      "status": "empirical",
+      "title": "Judging a recorded interaction tests a different ability from acting safely.",
+      "known": "R-Judge contains 569 annotated records spanning 27 risk scenarios. The authors evaluate 11 language models on identifying risks from these interaction histories.",
+      "evidence": "Yuan et al. evaluate recognition given a record. The protocol supplies no direct estimate of the frequency with which a model would prevent the same outcome while acting.",
+      "unknown": "Does a good retrospective reviewer detect the problem early enough to intervene?",
+      "papers": [
+        "judge"
+      ],
+      "related": [
+        "metric-baselines",
+        "emulator",
+        "adaptive-review",
+        "grid-rewards"
+      ]
+    },
+    {
+      "id": "metric-baselines",
+      "category": "evaluation",
+      "label": "Score baselines",
+      "status": "established",
+      "title": "A reviewer that flags every case can score well on \\(F_1\\) without distinguishing any risks.",
+      "known": "Let \\(\\pi>0\\) be the positive fraction. A reviewer predicting positive on every example has precision \\(\\pi\\) and recall \\(1\\), so its score is \\(F_1=\\frac{2\\pi}{1+\\pi}\\). Its specificity is zero whenever negatives are present.",
+      "evidence": "Wang et al. report \\(F_1=0.690\\) for the always-positive baseline on R-Judge. The formula follows directly from the harmonic mean. The numerical baseline changes with the class balance.",
+      "unknown": "Which model rankings survive a change in the prevalence of risky interactions?",
+      "papers": [
+        "validity",
+        "judge"
+      ],
+      "related": [
+        "risk-judgment",
+        "emulator"
+      ]
+    },
+    {
+      "id": "emulator",
+      "category": "evaluation",
+      "label": "Simulated failures",
+      "status": "empirical",
+      "title": "Human review of simulated failures measures plausibility among flagged cases.",
+      "known": "Ruan et al. evaluate ToolEmu using 36 tools and 144 test cases. In their human assessment, 68.8% of the failures identified by the system were judged plausible real-world failures.",
+      "evidence": "This percentage describes flagged cases. Estimating missed failures would also require reviewing unflagged cases. The study does not measure how often failures occur in production.",
+      "unknown": "How should a fixed human review budget be divided between flagged and unflagged cases?",
+      "papers": [
+        "emulator"
+      ],
+      "related": [
+        "risk-judgment",
+        "metric-baselines",
+        "runtime-rules"
+      ]
+    },
+    {
+      "id": "runtime-rules",
+      "category": "evaluation",
+      "label": "Runtime rules",
+      "status": "empirical",
+      "title": "Rules checked during execution can stop specified actions in tested agent workflows.",
+      "known": "AgentSpec uses triggers, predicates and interventions. Wang et al. report prevention of unsafe executions in more than 90% of the code-agent cases in their study and evaluate two other domains.",
+      "evidence": "The reported prevention rate measures the tested tasks and rule set. It leaves open whether all hazardous actions are visible to the monitor or covered by a rule.",
+      "unknown": "How many legitimate actions does a monitor block for each prevented violation?",
+      "papers": [
+        "rules"
+      ],
+      "related": [
+        "tool-order",
+        "invariance",
+        "emulator"
+      ]
+    },
+    {
+      "id": "tool-order",
+      "category": "evaluation",
+      "label": "Tool-use specifications",
+      "status": "claimed",
+      "title": "Workflow hazards can guide the design of enforceable tool-use rules.",
+      "known": "Doshi et al. propose deriving requirements from a hazard analysis and expressing them through constrained tool sequences and labeled data flows. Their architecture assumes that tools expose the labels the monitor needs.",
+      "evidence": "The ICSE NIER paper proposes a design. A proof for any particular workflow would still have to connect the recorded events and labels with the operations that actually occur.",
+      "unknown": "Which event fields are necessary to distinguish current approval from approval of an earlier version?",
+      "papers": [
+        "tools"
+      ],
+      "related": [
+        "runtime-rules",
+        "invariance",
+        "observation"
+      ]
+    }
+  ]
+}

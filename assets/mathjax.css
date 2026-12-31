@@ -1,0 +1,7 @@
+/* Keep a long derivation scrollable within the text column or map panel. */
+mjx-container[jax="SVG"][display="true"] {
+  max-width: 100%;
+  overflow-x: auto;
+  padding-block: .2em;
+}
+mjx-container[jax="SVG"] > svg { max-width: none }

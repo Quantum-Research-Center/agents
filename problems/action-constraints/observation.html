@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hidden states · Agents</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/logo.css">
+<link rel="stylesheet" href="../../assets/mathjax.css">
+<script defer src="../../assets/mathjax-config.js"></script>
+<script defer src="../../assets/vendor/mathjax/tex-svg.js"></script>
+</head>
+<body>
+
+<nav class="crumbs wrap"><a class="site-logo" href="https://quantumresearch.center/"><svg class="logo-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect x="10" y="41" width="2.4" height="18" rx="1.2" opacity=".35"/><rect x="19.5" y="35" width="4" height="30" rx="2" opacity=".6"/><rect x="31" y="28" width="6.5" height="44" rx="3.25"/><rect x="45" y="20" width="10" height="60" rx="5" class="logo-peak"/><rect x="62.5" y="28" width="6.5" height="44" rx="3.25"/><rect x="76.5" y="35" width="4" height="30" rx="2" opacity=".6"/><rect x="87.6" y="41" width="2.4" height="18" rx="1.2" opacity=".35"/></svg><span class="logo-word"><span class="logo-name">Quantum</span> <span class="logo-sub">Research Center</span></span></a><a href="../../index.html?node=observation">← Show on the map</a><a href="../index.html">All problems</a><a href="index.html">Action constraints</a><a href="../../branches/framework/index.html#constraints">Mathematical framework</a></nav>
+<header class="mast wrap">
+<div class="eyebrow">Action constraints</div>
+<h1>Hidden states</h1>
+<p class="claim">How small can a safe controller be for a given hidden-state model?</p>
+<div class="meta-row"><span class="st st-open"><svg width="16" height="16" viewBox="-8 -8 16 16" aria-hidden="true"><circle r="5" style="fill:var(--bg);stroke:var(--accent)" stroke-width="2.2"/></svg> Open</span><span class="hint">A question still open within this project.</span></div>
+<p class="claim" style="margin-top:12px">In the project notes: <a href="../../branches/roadmap.html#observation">Hidden states on the roadmap</a></p>
+<nav class="toc" aria-label="On this page"><a href="#problem">The problem</a><a href="#known">What is known</a><a href="#open">What is open</a><a href="#directions">Research directions</a></nav>
+</header><main class="wrap page">
+<section id="problem"><h2>The problem</h2>
+<p class="lede">A filter that sees only a sensor reading may have to choose the same action in two distinct states. Can a record of earlier readings resolve the conflict?</p></section>
+<section id="known"><h2>What is known</h2>
+<p>Two hidden states share one observation. Only left is safe in one state and only right in the other. The shield must choose an action.</p>
+<blockquote>If it chooses left with probability \(p\), the two failure probabilities are \(1-p\) and \(p\). Their maximum is at least \(\tfrac12\). A reliable earlier signal identifying the fixed state makes one bit sufficient.</blockquote>
+<h3>How it got here</h3>
+<ol class="traj">
+<li>
+<div class="yr">2009</div>
+<div class="dot"></div>
+<div class="body">
+<div class="stage">Origin</div>
+<p>For almost-sure safety, Theorem 6 gives a tight worst-case exponential bound for both randomized and deterministic controllers. The question here concerns the exact minimum on a particular instance.</p>
+<div class="src">Chatterjee et al. (2009). <a href="https://arxiv.org/abs/0909.1645" target="_blank" rel="noopener"><i>Qualitative Analysis of Partially-observable Markov Decision Processes</i></a>. arXiv:0909.1645</div>
+</div></li>
+<li>
+<div class="yr">2017</div>
+<div class="dot"></div>
+<div class="body">
+<div class="stage">Precursor</div>
+<p>A shield can list permitted actions before a learner chooses, or intervene afterward to correct a proposed violation of a temporal logic specification.</p>
+<div class="src">Alshiekh et al. (2017). <a href="https://arxiv.org/abs/1708.08611" target="_blank" rel="noopener"><i>Safe Reinforcement Learning via Shielding</i></a>. arXiv:1708.08611</div>
+</div></li>
+<li>
+<div class="yr">2022</div>
+<div class="dot"></div>
+<div class="body">
+<div class="stage">Development</div>
+<p>Carr and colleagues use the set of possible hidden states to filter actions. They separate avoiding bad states from reaching a target safely and evaluate the filters during learning.</p>
+<div class="src">Carr et al. (2022). <a href="https://arxiv.org/abs/2204.00755" target="_blank" rel="noopener"><i>Safe Reinforcement Learning via Shielding under Partial Observability</i></a>. arXiv:2204.00755</div>
+</div></li>
+</ol>
+</section>
+<section id="open"><h2>What is open</h2>
+<p>For a specified transition graph, initial set and observation rule, can we certify the minimum number of controller states or show that no safe controller exists?</p>
+</section>
+<section id="directions"><h2>Research directions</h2>
+<p class="lede">Track the set of states compatible with each history. Intersect their safe action sets before choosing an action.</p>
+<ol class="dirs">
+<li>
+<div class="dhead"><h3>Compare controllers with and without memory</h3><span class=kind>Computation</span></div>
+<p>Enumerate one- and two-state controllers on a graph with a cue followed by two indistinguishable decision states.</p>
+<div class="src">Start from: <a href="https://arxiv.org/abs/1708.08611" target="_blank" rel="noopener">Safe Reinforcement Learning via Shielding</a> (2017); <a href="https://arxiv.org/abs/0909.1645" target="_blank" rel="noopener">Qualitative Analysis of Partially-observable Markov Decision Processes</a> (2009); <a href="https://arxiv.org/abs/2204.00755" target="_blank" rel="noopener">Safe Reinforcement Learning via Shielding under Partial Observability</a> (2022)</div>
+</li>
+</ol>
+</section>
+<section><h2>Connected problems</h2><ul class="rel">
+<li><a href="../action-constraints/invariance.html"><svg width="14" height="14" viewBox="-7 -7 14 14" aria-hidden="true"><circle r="4" style="fill:var(--ink)"/></svg><span>Safe sets</span><small>Action constraints</small></a></li>
+<li><a href="../human-oversight/delay.html"><svg width="14" height="14" viewBox="-7 -7 14 14" aria-hidden="true"><circle r="4" style="fill:var(--bg);stroke:var(--accent)" stroke-width="2.2"/></svg><span>Delayed review</span><small>Human oversight</small></a></li>
+<li><a href="../action-constraints/memory-bound.html"><svg width="14" height="14" viewBox="-7 -7 14 14" aria-hidden="true"><circle r="4" style="fill:var(--ink)"/></svg><span>Memory bounds</span><small>Action constraints</small></a></li>
+<li><a href="../action-constraints/reach-avoid.html"><svg width="14" height="14" viewBox="-7 -7 14 14" aria-hidden="true"><circle r="4" style="fill:var(--ink)"/></svg><span>Safe progress</span><small>Action constraints</small></a></li>
+<li><a href="../action-constraints/path-budget.html"><svg width="14" height="14" viewBox="-7 -7 14 14" aria-hidden="true"><circle r="4" style="fill:var(--ink)"/></svg><span>Remaining budget</span><small>Action constraints</small></a></li>
+<li><a href="../agent-evaluation/tool-order.html"><svg width="14" height="14" viewBox="-7 -7 14 14" aria-hidden="true"><rect x="-3.2" y="-3.2" width="6.4" height="6.4" transform="rotate(45)" style="fill:var(--bg);stroke:var(--accent)" stroke-width="1.6"/></svg><span>Tool-use specifications</span><small>Agent evaluation</small></a></li>
+</ul></section>
+<section><h2>Sources on the map</h2><ul class="srcs">
+<li>Chatterjee et al. (2009). <a href="https://arxiv.org/abs/0909.1645" target="_blank" rel="noopener"><i>Qualitative Analysis of Partially-observable Markov Decision Processes</i></a>. arXiv:0909.1645</li>
+<li>Alshiekh et al. (2017). <a href="https://arxiv.org/abs/1708.08611" target="_blank" rel="noopener"><i>Safe Reinforcement Learning via Shielding</i></a>. arXiv:1708.08611</li>
+<li>Carr et al. (2022). <a href="https://arxiv.org/abs/2204.00755" target="_blank" rel="noopener"><i>Safe Reinforcement Learning via Shielding under Partial Observability</i></a>. arXiv:2204.00755</li>
+</ul></section>
+</main><footer class="wrap">Research directions are proposed project work. The cited papers supply the results and background. Project questions may have answers in the literature.</footer>
+</body>
+</html>

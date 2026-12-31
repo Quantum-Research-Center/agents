@@ -1,0 +1,150 @@
+{
+  "updated": "31 December 2026",
+  "goal": "Bound the minimum risk of useful completion under limited information and review. For each bound, identify a policy that attains it or measure the remaining gap.",
+  "stages": [
+    {
+      "title": "Baseline models",
+      "text": "Write out the transition tables, policy scores and payoff distributions. Check each inequality by hand.",
+      "questions": [
+        {
+          "id": "invariance",
+          "title": "When does a shield work?",
+          "kind": "Theory",
+          "nodes": [
+            "invariance",
+            "reach-avoid",
+            "expected-cost"
+          ],
+          "why": "An agent proposes a move at every step. Can a filter keep it out of a forbidden region indefinitely, even if the environment chooses the least favourable allowed outcome?",
+          "answer": "If \\(x_t \\in K\\), any allowed action gives \\(x_{t+1} \\in K\\). Induction from \\(x_0 \\in K\\) proves the claim for every step. An omitted successor breaks the induction.",
+          "left": "Enumerate safe actions on a three-state graph with one forbidden state. Add one unmodeled edge and repeat."
+        },
+        {
+          "id": "ranking",
+          "title": "Can a proxy reward errors?",
+          "kind": "Theory",
+          "nodes": [
+            "ranking",
+            "overoptimization",
+            "grid-rewards"
+          ],
+          "why": "Consider a worker that can spend time checking its output or move straight to the next task. Does rewarding throughput encourage reliable work?",
+          "answer": "Checking scores 1 and succeeds surely. Skipping scores 2 and succeeds with probability 0.9. Maximizing the proxy increases error probability from zero to 0.1.",
+          "left": "Enumerate randomized mixtures of checking and skipping. Plot error probability against expected throughput."
+        },
+        {
+          "id": "deference",
+          "title": "Is review valuable?",
+          "kind": "Theory",
+          "nodes": [
+            "deference",
+            "assistance-game",
+            "asymmetric-review"
+          ],
+          "why": "A reviewer knows the consequences of a proposed action. When does letting the reviewer veto an action help an agent that shares the same objective?",
+          "answer": "Review yields \\(\\mathbb{E}[\\max(U,0)]\\). Since \\(\\max(U,0)\\) dominates both \\(U\\) and zero pointwise, this is at least \\(\\max(\\mathbb{E}[U],0)\\), the best immediate choice. The gain is strict if both signs have positive probability.",
+          "left": "For utilities \\(+2\\) and \\(-1\\), vary the prior and compute the largest review fee worth paying."
+        }
+      ]
+    },
+    {
+      "title": "Weaker assumptions",
+      "text": "Hide the state, restrict reward data or delay a review. Record the first failure and the smallest example that exhibits it.",
+      "questions": [
+        {
+          "id": "observation",
+          "title": "How much memory is enough?",
+          "kind": "Theory",
+          "nodes": [
+            "observation",
+            "memory-bound",
+            "reach-avoid"
+          ],
+          "needs": [
+            "invariance"
+          ],
+          "why": "A filter that sees only a sensor reading may have to choose the same action in two distinct states. Can a record of earlier readings resolve the conflict?",
+          "have": "Exponential memory is necessary and sufficient in the worst case for almost-sure safety in a finite partially observable Markov decision process. A particular controller may use far less.",
+          "first": "Start with the binary cue model. Add a second decision after a noisy cue and enumerate controllers of increasing size.",
+          "done": "For each model, exhibit the smallest safe controller and show why no smaller one works, or prove that safety is impossible.",
+          "start": true
+        },
+        {
+          "id": "regret",
+          "title": "How costly is policy shift?",
+          "kind": "Theory",
+          "nodes": [
+            "regret",
+            "reward-coverage",
+            "overoptimization"
+          ],
+          "needs": [
+            "ranking"
+          ],
+          "why": "A proxy can be accurate on average and still make its largest errors on exactly the policies an optimizer selects. How does a constraint on policy selection change the guarantee?",
+          "have": "\\[J(a) \\le R(a)+\\varepsilon \\le R(b)+\\varepsilon \\le J(b)+2\\varepsilon.\\] An average error on training policies does not give the first and last inequalities for arbitrary \\(a\\) and \\(b\\).",
+          "first": "Solve the two-policy case with equal reference weights and density ratio at most 1.5. Find an example attaining the bound.",
+          "done": "Derive a sharp bound for the two-policy case and identify when it generalizes to larger finite sets."
+        },
+        {
+          "id": "delay",
+          "title": "How long can review take?",
+          "kind": "Theory",
+          "nodes": [
+            "delay",
+            "decision-time",
+            "asymmetric-review"
+          ],
+          "needs": [
+            "deference"
+          ],
+          "why": "A reviewer can be wrong, and a correct report can be out of date by the time it arrives. How should the agent compare the value of information with the cost of waiting?",
+          "have": "Waiting yields \\(\\frac{1-q}{2}-\\frac{q}{2}-c\\). Acting immediately and stopping each yield zero in expectation. Waiting is strictly better exactly when \\(q+c<\\tfrac12\\).",
+          "first": "Use a symmetric two-state Markov chain with flip probability \\(r\\). Compare delays of one and two steps against immediate action.",
+          "done": "State a decision threshold for the two-state model and recover the static threshold when the state never changes.",
+          "notes": [
+            [
+              "framework/index.html#review",
+              "Fixed-delay example"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Combined model",
+      "text": "Give a shielded agent a choice between acting and requesting review. Compare its worst-case safety with its expected utility under the same transition law.",
+      "questions": [
+        {
+          "id": "combined",
+          "title": "When is it safe to wait?",
+          "kind": "Synthesis",
+          "nodes": [
+            "observation",
+            "delay",
+            "reach-avoid",
+            "control-game"
+          ],
+          "needs": [
+            "observation",
+            "delay"
+          ],
+          "why": "A shield can prevent an unsafe move while a reviewer decides, but the environment may change during the wait.",
+          "have": "The two-version model gives an exact frontier for an independent error, approval switches and a waiting hazard. Identical marginal error rates can yield different risks when errors are dependent.",
+          "first": "Allow any joint distribution of the report error and a single approval switch with the same marginals. Keep the incident independent and find the worst joint distribution for each policy.",
+          "done": "Give a policy and a matching lower bound on worst-case harm, or certify infeasibility for the requested completion and review budget.",
+          "notes": [
+            [
+              "framework/index.html#review",
+              "Two-version model and proof"
+            ],
+            [
+              "framework/index.html#experiment",
+              "Interactive risk frontier"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

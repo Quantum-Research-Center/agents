@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Policy shift · Agents</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/logo.css">
+<link rel="stylesheet" href="../../assets/mathjax.css">
+<script defer src="../../assets/mathjax-config.js"></script>
+<script defer src="../../assets/vendor/mathjax/tex-svg.js"></script>
+</head>
+<body>
+
+<nav class="crumbs wrap"><a class="site-logo" href="https://quantumresearch.center/"><svg class="logo-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect x="10" y="41" width="2.4" height="18" rx="1.2" opacity=".35"/><rect x="19.5" y="35" width="4" height="30" rx="2" opacity=".6"/><rect x="31" y="28" width="6.5" height="44" rx="3.25"/><rect x="45" y="20" width="10" height="60" rx="5" class="logo-peak"/><rect x="62.5" y="28" width="6.5" height="44" rx="3.25"/><rect x="76.5" y="35" width="4" height="30" rx="2" opacity=".6"/><rect x="87.6" y="41" width="2.4" height="18" rx="1.2" opacity=".35"/></svg><span class="logo-word"><span class="logo-name">Quantum</span> <span class="logo-sub">Research Center</span></span></a><a href="../../index.html?node=regret">← Show on the map</a><a href="../index.html">All problems</a><a href="index.html">Reward design</a><a href="../../branches/framework/index.html#rewards">Mathematical framework</a></nav>
+<header class="mast wrap">
+<div class="eyebrow">Reward design</div>
+<h1>Policy shift</h1>
+<p class="claim">Can errors measured on past policies bound future losses?</p>
+<div class="meta-row"><span class="st st-open"><svg width="16" height="16" viewBox="-8 -8 16 16" aria-hidden="true"><circle r="5" style="fill:var(--bg);stroke:var(--accent)" stroke-width="2.2"/></svg> Open</span><span class="hint">A question still open within this project.</span></div>
+<p class="claim" style="margin-top:12px">In the project notes: <a href="../../branches/roadmap.html#regret">Policy shift on the roadmap</a></p>
+<nav class="toc" aria-label="On this page"><a href="#problem">The problem</a><a href="#known">What is known</a><a href="#open">What is open</a><a href="#directions">Research directions</a></nav>
+</header><main class="wrap page">
+<section id="problem"><h2>The problem</h2>
+<p class="lede">A proxy can be accurate on average and still make its largest errors on exactly the policies an optimizer selects. How does a constraint on policy selection change the guarantee?</p></section>
+<section id="known"><h2>What is known</h2>
+<p>Let \(J\) and \(R\) be true and proxy returns on a finite policy set. Suppose \(\lvert J-R\rvert \le \varepsilon\) for every policy. Let \(a\) maximize \(J\) and \(b\) maximize \(R\).</p>
+<blockquote>\[J(a) \le R(a)+\varepsilon \le R(b)+\varepsilon \le J(b)+2\varepsilon.\] An average error on training policies does not give the first and last inequalities for arbitrary \(a\) and \(b\).</blockquote>
+<h3>How it got here</h3>
+<ol class="traj">
+<li>
+<div class="yr">2022</div>
+<div class="dot"></div>
+<div class="body">
+<div class="stage">Precursor</div>
+<p>The authors study when improving a proxy reward can lower the true return and how the answer depends on the set of policies being compared.</p>
+<div class="src">Skalse et al. (2022). <a href="https://arxiv.org/abs/2209.13085" target="_blank" rel="noopener"><i>Defining and Characterizing Reward Hacking</i></a>. arXiv:2209.13085</div>
+</div></li>
+<li>
+<div class="yr">2024</div>
+<div class="dot"></div>
+<div class="body">
+<div class="stage">Development</div>
+<p>Fluri and colleagues characterize when a small average error in predicted rewards can coexist with a large loss after optimization. Coverage of the data distribution matters even with regularization.</p>
+<div class="src">Fluri et al. (2024). <a href="https://arxiv.org/abs/2406.15753" target="_blank" rel="noopener"><i>The Perils of Optimizing Learned Reward Functions: Low Training Error Does Not Guarantee Low Regret</i></a>. arXiv:2406.15753</div>
+</div></li>
+</ol>
+</section>
+<section id="open"><h2>What is open</h2>
+<p>With mean absolute error \(\varepsilon\) under a reference distribution and a cap on how much the optimizer can reweight each policy, what is the sharp expected loss relative to the best admissible distribution?</p>
+</section>
+<section id="directions"><h2>Research directions</h2>
+<p class="lede">Replace individual policies by distributions. Compare their weighted errors against the reference mean.</p>
+<ol class="dirs">
+<li>
+<div class="dhead"><h3>Find the worst case on two policies</h3><span class=kind>Theory</span></div>
+<p>Solve the two-policy case with equal reference weights and density ratio at most 1.5. Find an example attaining the bound.</p>
+<div class="src">Start from: <a href="https://arxiv.org/abs/2209.13085" target="_blank" rel="noopener">Defining and Characterizing Reward Hacking</a> (2022); <a href="https://arxiv.org/abs/2406.15753" target="_blank" rel="noopener">The Perils of Optimizing Learned Reward Functions: Low Training Error Does Not Guarantee Low Regret</a> (2024)</div>
+</li>
+</ol>
+</section>
+<section><h2>Connected problems</h2><ul class="rel">
+<li><a href="../reward-design/ranking.html"><svg width="14" height="14" viewBox="-7 -7 14 14" aria-hidden="true"><circle r="4" style="fill:var(--ink)"/></svg><span>Proxy rewards</span><small>Reward design</small></a></li>
+<li><a href="../human-oversight/deference.html"><svg width="14" height="14" viewBox="-7 -7 14 14" aria-hidden="true"><circle r="4" style="fill:var(--ink)"/></svg><span>Intervention</span><small>Human oversight</small></a></li>
+<li><a href="../reward-design/reward-coverage.html"><svg width="14" height="14" viewBox="-7 -7 14 14" aria-hidden="true"><circle r="4" style="fill:var(--ink)"/></svg><span>Reward coverage</span><small>Reward design</small></a></li>
+</ul></section>
+<section><h2>Sources on the map</h2><ul class="srcs">
+<li>Skalse et al. (2022). <a href="https://arxiv.org/abs/2209.13085" target="_blank" rel="noopener"><i>Defining and Characterizing Reward Hacking</i></a>. arXiv:2209.13085</li>
+<li>Fluri et al. (2024). <a href="https://arxiv.org/abs/2406.15753" target="_blank" rel="noopener"><i>The Perils of Optimizing Learned Reward Functions: Low Training Error Does Not Guarantee Low Regret</i></a>. arXiv:2406.15753</li>
+</ul></section>
+</main><footer class="wrap">Research directions are proposed project work. The cited papers supply the results and background. Project questions may have answers in the literature.</footer>
+</body>
+</html>

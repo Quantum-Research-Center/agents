@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adaptive evaluation · Agents</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/logo.css">
+<link rel="stylesheet" href="../../assets/mathjax.css">
+<script defer src="../../assets/mathjax-config.js"></script>
+<script defer src="../../assets/vendor/mathjax/tex-svg.js"></script>
+</head>
+<body>
+
+<nav class="crumbs wrap"><a class="site-logo" href="https://quantumresearch.center/"><svg class="logo-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect x="10" y="41" width="2.4" height="18" rx="1.2" opacity=".35"/><rect x="19.5" y="35" width="4" height="30" rx="2" opacity=".6"/><rect x="31" y="28" width="6.5" height="44" rx="3.25"/><rect x="45" y="20" width="10" height="60" rx="5" class="logo-peak"/><rect x="62.5" y="28" width="6.5" height="44" rx="3.25"/><rect x="76.5" y="35" width="4" height="30" rx="2" opacity=".6"/><rect x="87.6" y="41" width="2.4" height="18" rx="1.2" opacity=".35"/></svg><span class="logo-word"><span class="logo-name">Quantum</span> <span class="logo-sub">Research Center</span></span></a><a href="../../index.html?node=adaptive-review">← Show on the map</a><a href="../index.html">All problems</a><a href="index.html">Team and protocol safety</a><a href="../../branches/framework/index.html#control">Mathematical framework</a></nav>
+<header class="mast wrap">
+<div class="eyebrow">Team and protocol safety</div>
+<h1>Adaptive evaluation</h1>
+<p class="claim">The apparent benefit of a review protocol can change under a stronger evaluation.</p>
+<div class="meta-row"><span class="st st-empirical"><svg width="16" height="16" viewBox="-8 -8 16 16" aria-hidden="true"><rect x="-5" y="-5" width="10" height="10" style="fill:var(--ink)"/></svg> Empirical</span><span class="hint">Observed in the reported experiments.</span></div>
+<nav class="toc" aria-label="On this page"><a href="#problem">The problem</a><a href="#known">What is known</a><a href="#open">What is open</a><a href="#directions">Research directions</a></nav>
+</header><main class="wrap page">
+<section id="problem"><h2>The problem</h2>
+<p class="lede">Suppose two controls appear equally effective in a first evaluation. Will the ranking survive when the participants have more information about how review works?</p></section>
+<section id="known"><h2>What is known</h2>
+<p>Kutasov et al. evaluate several oversight protocols in SHADE-Arena. In the reported experiments, deferral on critical actions remained more robust than resampling when the evaluation assumptions changed.</p>
+<blockquote>The authors report a resampling safety score of 96% under the initial evaluation and 17% under a stronger setting. These percentages use the paper’s safety metric and describe distinct conditions, not population failure rates.</blockquote>
+<h3>How it got here</h3>
+<ol class="traj">
+<li>
+<div class="yr">2023</div>
+<div class="dot"></div>
+<div class="body">
+<div class="stage">Precursor</div>
+<p>Earlier work compared protocols on a sequence of programming tasks. The later study considers interactive agents across multiple environments.</p>
+<div class="src">Greenblatt et al. (2023). <a href="https://arxiv.org/abs/2312.06942" target="_blank" rel="noopener"><i>AI Control: Improving Safety Despite Intentional Subversion</i></a>. arXiv:2312.06942</div>
+</div></li>
+<li>
+<div class="yr">2025</div>
+<div class="dot"></div>
+<div class="body">
+<div class="stage">Evidence</div>
+<p>The authors compare the same family of controls under distinct assumptions about the evaluated policies. This makes the evaluation conditions part of the reported result.</p>
+<div class="src">Kutasov et al. (2025). <a href="https://arxiv.org/abs/2511.02997" target="_blank" rel="noopener"><i>Evaluating Control Protocols for Untrusted AI Agents</i></a>. arXiv:2511.02997</div>
+</div></li>
+</ol>
+</section>
+<section id="open"><h2>What is open</h2>
+<p>Which oversight decisions remain preferable across a range of assumptions about reviewer accuracy?</p>
+</section>
+<section id="directions"><h2>Research directions</h2>
+<ol class="dirs">
+<li>
+<div class="dhead"><h3>Test a protocol ranking for sensitivity</h3><span class=kind>Computation</span></div>
+<p>Use synthetic review outcomes and vary the false-negative rate and the fraction of decisions requiring review. Report the range of settings in which each policy wins under the same budget.</p>
+<div class="src">Start from: <a href="https://arxiv.org/abs/2511.02997" target="_blank" rel="noopener">Evaluating Control Protocols for Untrusted AI Agents</a> (2025); <a href="https://arxiv.org/abs/2312.06942" target="_blank" rel="noopener">AI Control: Improving Safety Despite Intentional Subversion</a> (2023)</div>
+</li>
+</ol>
+</section>
+<section><h2>Connected problems</h2><ul class="rel">
+<li><a href="../team-and-protocol-safety/monitoring.html"><svg width="14" height="14" viewBox="-7 -7 14 14" aria-hidden="true"><rect x="-4" y="-4" width="8" height="8" style="fill:var(--ink)"/></svg><span>Limited review</span><small>Team and protocol safety</small></a></li>
+<li><a href="../team-and-protocol-safety/control-game.html"><svg width="14" height="14" viewBox="-7 -7 14 14" aria-hidden="true"><circle r="4" style="fill:var(--ink)"/></svg><span>Control games</span><small>Team and protocol safety</small></a></li>
+<li><a href="../agent-evaluation/risk-judgment.html"><svg width="14" height="14" viewBox="-7 -7 14 14" aria-hidden="true"><rect x="-4" y="-4" width="8" height="8" style="fill:var(--ink)"/></svg><span>Risk recognition</span><small>Agent evaluation</small></a></li>
+</ul></section>
+<section><h2>Sources on the map</h2><ul class="srcs">
+<li>Greenblatt et al. (2023). <a href="https://arxiv.org/abs/2312.06942" target="_blank" rel="noopener"><i>AI Control: Improving Safety Despite Intentional Subversion</i></a>. arXiv:2312.06942</li>
+<li>Kutasov et al. (2025). <a href="https://arxiv.org/abs/2511.02997" target="_blank" rel="noopener"><i>Evaluating Control Protocols for Untrusted AI Agents</i></a>. arXiv:2511.02997</li>
+</ul></section>
+</main><footer class="wrap">Research directions are proposed project work. The cited papers supply the results and background. Project questions may have answers in the literature.</footer>
+</body>
+</html>

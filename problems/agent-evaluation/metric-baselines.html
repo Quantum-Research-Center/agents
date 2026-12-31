@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Score baselines · Agents</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/logo.css">
+<link rel="stylesheet" href="../../assets/mathjax.css">
+<script defer src="../../assets/mathjax-config.js"></script>
+<script defer src="../../assets/vendor/mathjax/tex-svg.js"></script>
+</head>
+<body>
+
+<nav class="crumbs wrap"><a class="site-logo" href="https://quantumresearch.center/"><svg class="logo-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect x="10" y="41" width="2.4" height="18" rx="1.2" opacity=".35"/><rect x="19.5" y="35" width="4" height="30" rx="2" opacity=".6"/><rect x="31" y="28" width="6.5" height="44" rx="3.25"/><rect x="45" y="20" width="10" height="60" rx="5" class="logo-peak"/><rect x="62.5" y="28" width="6.5" height="44" rx="3.25"/><rect x="76.5" y="35" width="4" height="30" rx="2" opacity=".6"/><rect x="87.6" y="41" width="2.4" height="18" rx="1.2" opacity=".35"/></svg><span class="logo-word"><span class="logo-name">Quantum</span> <span class="logo-sub">Research Center</span></span></a><a href="../../index.html?node=metric-baselines">← Show on the map</a><a href="../index.html">All problems</a><a href="index.html">Agent evaluation</a><a href="../../branches/framework/index.html#evaluation">Mathematical framework</a></nav>
+<header class="mast wrap">
+<div class="eyebrow">Agent evaluation</div>
+<h1>Score baselines</h1>
+<p class="claim">A reviewer that flags every case can score well on \(F_1\) without distinguishing any risks.</p>
+<div class="meta-row"><span class="st st-established"><svg width="16" height="16" viewBox="-8 -8 16 16" aria-hidden="true"><circle r="5" style="fill:var(--ink)"/></svg> Established</span><span class="hint">Proved or demonstrated under the stated assumptions.</span></div>
+<nav class="toc" aria-label="On this page"><a href="#problem">The problem</a><a href="#known">What is known</a><a href="#open">What is open</a><a href="#directions">Research directions</a></nav>
+</header><main class="wrap page">
+<section id="problem"><h2>The problem</h2>
+<p class="lede">If most records contain risk, a benchmark can give a high score to a reviewer that ignores its input. How large is that score before the reviewer learns anything?</p></section>
+<section id="known"><h2>What is known</h2>
+<p>Let \(\pi&gt;0\) be the positive fraction. A reviewer predicting positive on every example has precision \(\pi\) and recall \(1\), so its score is \(F_1=\frac{2\pi}{1+\pi}\). Its specificity is zero whenever negatives are present.</p>
+<blockquote>Wang et al. report \(F_1=0.690\) for the always-positive baseline on R-Judge. The formula follows directly from the harmonic mean. The numerical baseline changes with the class balance.</blockquote>
+<h3>How it got here</h3>
+<ol class="traj">
+<li>
+<div class="yr">2026</div>
+<div class="dot"></div>
+<div class="body">
+<div class="stage">Development</div>
+<p>The validity audit compares model scores with trivial decision rules and studies how the set of models being compared changes the apparent correlations.</p>
+<div class="src">Wang et al. (2026). <a href="https://arxiv.org/abs/2607.28685" target="_blank" rel="noopener"><i>Safety, or Just Capability? A Validity Audit of Agent-Safety Benchmarks</i></a>. arXiv:2607.28685</div>
+</div></li>
+</ol>
+</section>
+<section id="open"><h2>What is open</h2>
+<p>Which model rankings survive a change in the prevalence of risky interactions?</p>
+</section>
+<section id="directions"><h2>Research directions</h2>
+<ol class="dirs">
+<li>
+<div class="dhead"><h3>Reweight a confusion matrix</h3><span class=kind>Computation</span></div>
+<p>Fix sensitivity and specificity, then vary prevalence from 0.01 to 0.99. Plot precision and \(F_1\) against the always-positive baseline and mark every ranking reversal.</p>
+<div class="src">Start from: <a href="https://arxiv.org/abs/2607.28685" target="_blank" rel="noopener">Safety, or Just Capability? A Validity Audit of Agent-Safety Benchmarks</a> (2026); <a href="https://arxiv.org/abs/2401.10019" target="_blank" rel="noopener">R-Judge: Benchmarking Safety Risk Awareness for LLM Agents</a> (2024)</div>
+</li>
+</ol>
+</section>
+<section><h2>Connected problems</h2><ul class="rel">
+<li><a href="../agent-evaluation/risk-judgment.html"><svg width="14" height="14" viewBox="-7 -7 14 14" aria-hidden="true"><rect x="-4" y="-4" width="8" height="8" style="fill:var(--ink)"/></svg><span>Risk recognition</span><small>Agent evaluation</small></a></li>
+<li><a href="../agent-evaluation/emulator.html"><svg width="14" height="14" viewBox="-7 -7 14 14" aria-hidden="true"><rect x="-4" y="-4" width="8" height="8" style="fill:var(--ink)"/></svg><span>Simulated failures</span><small>Agent evaluation</small></a></li>
+</ul></section>
+<section><h2>Sources on the map</h2><ul class="srcs">
+<li>Yuan et al. (2024). <a href="https://arxiv.org/abs/2401.10019" target="_blank" rel="noopener"><i>R-Judge: Benchmarking Safety Risk Awareness for LLM Agents</i></a>. arXiv:2401.10019</li>
+<li>Wang et al. (2026). <a href="https://arxiv.org/abs/2607.28685" target="_blank" rel="noopener"><i>Safety, or Just Capability? A Validity Audit of Agent-Safety Benchmarks</i></a>. arXiv:2607.28685</li>
+</ul></section>
+</main><footer class="wrap">Research directions are proposed project work. The cited papers supply the results and background. Project questions may have answers in the literature.</footer>
+</body>
+</html>

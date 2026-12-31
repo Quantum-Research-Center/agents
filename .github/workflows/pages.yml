@@ -22,16 +22,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Check the review model
+        run: node --test tests/review.test.cjs
+      - name: Build research pages
+        run: python3 -B build.py
       - name: Collect site files
         run: |
           mkdir _site
-          cp index.html agentic.html map.js styles.css project.json _site/
+          cp index.html framework.html directory.html agentic.html map.js styles.css project.json claims.json directions.json trajectories.json roadmap.json _site/
+          cp -r assets problems branches _site/
           touch _site/.nojekyll
-      # The bar and breadcrumb of quantumresearch.center, on every page that is not a redirect. data-light: these pages have no dark appearance.
+      # The bar, breadcrumb and appearance setting of quantumresearch.center, on every page that is not a redirect.
       # The site builds both files (scripts/project_bar.py in its repository) and a change there needs no deploy here.
       - name: Add the site's bar
         run: |
-          grep -rLZiE --include='*.html' 'http-equiv="?refresh' _site | xargs -0 sed -i 's#</head>#<link rel="stylesheet" href="/assets/project-bar.css"><script src="/assets/project-bar.js" data-light data-project="Agents"></script></head>#'
+          grep -rLZiE --include='*.html' 'http-equiv="?refresh' _site | xargs -0 sed -i 's#</head>#<link rel="stylesheet" href="/assets/project-bar.css"><script src="/assets/project-bar.js" data-project="Agents"></script></head>#'
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

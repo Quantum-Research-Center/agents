@@ -1,55 +1,629 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f7f4">
-  <meta name="description" content="A growing, curated map of agent research, from mathematical foundations and reasoning to swarms and safety.">
-  <title>Agents | Research map</title>
-  <link rel="stylesheet" href="styles.css">
-  <script src="map.js" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agents</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/logo.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: masthead; tools, the round map with the selected dot's details beside it; then the status map with a list of every node, and key literature. The map follows the research map of quantumresearch.center/news/papers/. */
+:root{
+  --bg:#f5f6f8; --panel:#ffffff; --ink:#191b24; --muted:#5d6273; --line:#d9dce4;
+  --accent:#4338ca; --accent-soft:#e7e6fb; --open-dot:#e0641c; --picked:#c2410c;
+  --c-constraints:#246593; --c-rewards:#2f7a5b; --c-oversight:#a04a2c; --c-control:#7352b5; --c-evaluation:#17727a; --c-branch:#a03a74;
+  --f-display:"Literata", Georgia, "Times New Roman", serif;
+  --f-body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12131a; --panel:#1a1c25; --ink:#e7e8ef; --muted:#9aa0b3; --line:#2c2f3c;
+  --accent:#a5a0ff; --accent-soft:#2a2850; --open-dot:#ff9150; --picked:#ff9150;
+  --c-constraints:#7cc0ec; --c-rewards:#7fd6a8; --c-oversight:#eda186; --c-control:#be9aff; --c-evaluation:#74d0d6; --c-branch:#f09cc8; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12131a; --panel:#1a1c25; --ink:#e7e8ef; --muted:#9aa0b3; --line:#2c2f3c;
+  --accent:#a5a0ff; --accent-soft:#2a2850; --open-dot:#ff9150; --picked:#ff9150;
+  --c-constraints:#7cc0ec; --c-rewards:#7fd6a8; --c-oversight:#eda186; --c-control:#be9aff; --c-evaluation:#74d0d6; --c-branch:#f09cc8; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.5}
+.wrap{max-width:1400px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.mast{padding-block:28px 18px;border-bottom:1px solid var(--line)}
+.home{margin-bottom:18px}
+.eyebrow{font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--f-display);font-weight:600;font-size:clamp(28px,4vw,40px);margin:4px 0 6px;text-wrap:balance;letter-spacing:-.01em}
+.sub{color:var(--muted);max-width:68ch;margin:0}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between;align-items:baseline;margin-top:8px}
+.counts{font-family:var(--f-mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rmap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(290px,1fr);gap:12px 20px;padding:18px 0;min-width:0;border-bottom:1px solid var(--line)}
+.rmap-tools{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.rmap-tools label{font-weight:600;font-size:13px}
+.rmap-tools :is(input,select,button){font:inherit;min-height:36px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+.rmap-tools button{min-width:36px;cursor:pointer}
+.rmap-tools input{flex:1 1 12rem;max-width:20rem;min-width:0}.rmap-tools select{max-width:13rem}
+#shown:empty{display:none}
+#hits{grid-column:1/-1;list-style:none;margin:0;padding:0}
+#hits button{font:inherit;padding:4px 0;text-align:left;color:var(--accent);background:none;border:0;cursor:pointer}
+#rmap{display:block;width:min(100%,900px,calc(100vh - 110px));min-width:min(100%,420px);aspect-ratio:1;margin:0 auto;touch-action:pan-x pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+#rmap.zoomed{touch-action:none;cursor:grab}
+#rmap text{font-family:var(--f-body)}
+#rmap .ring{fill:none;stroke:var(--line);stroke-width:.8}
+#rmap .year{font-size:14px;fill:var(--muted);text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+#rmap .field{font-size:18px;font-weight:600;text-anchor:middle}
+#rmap a:hover .field{text-decoration:underline}
+#rmap :is(.web,.near,.far){fill:none;pointer-events:none}
+#rmap .web{stroke:var(--muted);stroke-width:.5;opacity:.25}
+#rmap.traced .web{opacity:.08}
+#rmap .near{stroke:var(--ink);stroke-width:1.5}
+#rmap .far{stroke:var(--ink);stroke-width:.7;opacity:.5}
+#rmap .open{fill:var(--open-dot)}
+#rmap .ours{fill:none;stroke:var(--c-branch);stroke-width:2.2;pointer-events:none}
+#rmap.traced .ours:not(.lit){opacity:.55}
+#rmap.traced :is(.dot,.open):not(.lit){opacity:.28}
+#rmap :is(.dot,.open,.ours).dim,#rmap.traced :is(.dot,.open,.ours).dim{opacity:.1}
+#rmap .halo{fill:none;stroke:var(--ink);stroke-width:1.6;pointer-events:none}
+#rmap .name{font-size:16px;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round;pointer-events:none}
+.rmap-key{display:flex;flex-wrap:wrap;gap:4px 20px;justify-content:center;margin:10px 0 0;font-size:12.5px;color:var(--muted)}
+.rmap-key i,#panel .kind i,#sheet .kind i{display:inline-block;width:9px;height:9px;margin-right:7px;border-radius:50%;background:var(--c-constraints)}
+.rmap-key .k-big{width:13px;height:13px;vertical-align:-2px}
+.rmap-key .k-open{width:7px;height:7px;background:var(--open-dot);vertical-align:1px}
+.rmap-key .k-ours{width:12px;height:12px;background:none;border:2.2px solid var(--c-branch);vertical-align:-2px}
+.rmap-fields{display:none}
+#panel{height:0;min-height:100%;overflow-y:auto;scrollbar-width:thin;padding:2px 14px 20px 20px;border-left:1px solid var(--line);overflow-wrap:break-word}
+:is(#panel,#sheet) header{padding-bottom:12px;border-bottom:1px solid var(--line)}
+:is(#panel,#sheet) p{margin:0 0 8px}:is(#panel,#sheet) header p{margin:0;font-size:13px;color:var(--muted)}
+:is(#panel,#sheet) h2{font-family:var(--f-body);font-size:18px;font-weight:600;line-height:1.3;margin:6px 0 8px;text-wrap:pretty}
+:is(#panel,#sheet) h3{font-size:13.5px;font-weight:600;margin:18px 0 4px}
+:is(#panel,#sheet) a{color:var(--accent)}
+:is(#panel,#sheet) header .ours-key{color:var(--c-branch)}
+:is(#panel,#sheet) .pages{display:grid;gap:4px;margin-top:12px}
+:is(#panel,#sheet) blockquote{margin:0;padding-left:10px;border-left:2px solid var(--line);color:var(--muted);font-size:13px}
+:is(#panel,#sheet) .still{margin:18px 0 4px;padding:12px 14px 6px;border-radius:8px;background:color-mix(in srgb,var(--open-dot) 11%,transparent)}
+:is(#panel,#sheet) .still h3{margin-top:0}
+:is(#panel,#sheet) ul{list-style:none;margin:0;padding:0}
+:is(#panel,#sheet) li+li{border-top:1px solid var(--line)}
+:is(#panel,#sheet) li button{display:grid;grid-template-columns:2.8rem minmax(0,1fr);width:100%;padding:7px 0;font:inherit;line-height:1.4;text-align:left;color:var(--ink);background:none;border:0;cursor:pointer}
+:is(#panel,#sheet) li button:hover{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+:is(#panel,#sheet) .yr{color:var(--muted);font-variant-numeric:tabular-nums}
+:is(#panel,#sheet) summary{padding:8px 0;color:var(--accent);cursor:pointer}
+.rmap-foot{grid-column:1/-1;font-size:12.5px;color:var(--muted)}.rmap-foot p{margin:0;max-width:95ch}
+.trail{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:8px;font-size:12px}
+.trail button{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:1px 8px;cursor:pointer}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible,#panel:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.smap{display:grid;grid-template-columns:230px minmax(0,1fr);gap:0 18px;margin-top:16px;border-block:1px solid var(--line)}
+.smap-rail{padding:16px 18px 16px 0;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:16px}
+.smap-rail label,.smap-rail h3{display:block;font-size:12px;font-weight:600;margin:0 0 6px}
+.smap-rail :is(input,select){font:inherit;width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.legend button{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:18px 1fr;gap:8px;align-items:start;cursor:pointer;border-radius:4px}
+.legend button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.legend button[aria-pressed=false]{opacity:.4}
+.legend b{color:var(--ink);font-weight:600;font-size:13px;display:block}
+.legend span{color:var(--muted);font-size:12px;line-height:1.35;display:block}
+.legend b span{display:inline;font-weight:400}
+.legend svg{margin-top:2px}
+.stage{position:relative;min-width:0;height:min(100vh - 40px,1000px);min-height:560px;overflow:hidden}
+#smap{display:block;width:100%;height:100%;user-select:none;-webkit-user-select:none;touch-action:pan-x pan-y pinch-zoom}
+#smap.zoomed{touch-action:none;cursor:grab}
+.stage .zoom{position:absolute;right:0;top:12px;display:flex;gap:4px;z-index:2}
+.stage .zoom button{font:inherit;font-size:13px;min-width:34px;height:34px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;cursor:pointer;padding:0 8px}
+#smap .link{stroke:var(--muted);fill:none;stroke-width:1;opacity:.4}
+#smap .link.hl{stroke:var(--accent);stroke-width:1.8;opacity:1}
+#smap .rel{fill:none;stroke:var(--accent);stroke-width:1.4;stroke-dasharray:4 3;pointer-events:none}
+#smap text{font-family:var(--f-body);font-size:16.5px;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
+#smap .hub text{font-family:var(--f-display);font-size:18px;font-weight:600}
+#smap a.hub text,#smap .leaf.ours text{fill:var(--c-branch)}
+.ours-key{color:var(--c-branch)}
+#smap .leaf{cursor:pointer}
+#smap .leaf:hover text{fill:var(--accent)}
+#smap .leaf.sel text{fill:var(--picked)}
+#smap .leaf:focus{outline:none}
+#smap .leaf:focus-visible text{text-decoration:underline}
+#smap .leaf.frontier text,#smap .leaf.sel text{font-weight:600}
+#smap .leaf.refuted text{text-decoration:line-through}
+#smap .leaf.dim{opacity:.15}
+#sheet{position:absolute;left:0;bottom:12px;width:min(360px,100%);max-height:62%;overflow:auto;overflow-wrap:break-word;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px rgba(15,18,40,.14);padding:16px 18px;z-index:3}
+#sheet header p:first-child{padding-right:28px}
+#sheet header p>svg{vertical-align:-3px}
+#sheet .close{position:absolute;right:8px;top:6px;width:34px;height:34px;border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer;line-height:1}
+.hint{font-size:12px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:2px 9px;cursor:pointer;text-align:left}
+.chip:hover{border-color:var(--accent)}
+section.idx{padding-block:28px}
+section.idx h2{font-family:var(--f-display);font-weight:600;font-size:22px;margin:0 0 4px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;margin-top:16px}
+.cols h4{font-size:12px;font-family:var(--f-mono);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:0 0 8px;font-weight:500}
+.cols ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.cols li button{all:unset;cursor:pointer;display:grid;grid-template-columns:14px 1fr;gap:8px;align-items:start}
+.cols li button:hover span{color:var(--accent)}
+.cols li button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.timeline{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:0}
+.timeline li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;padding-block:12px;border-top:1px solid var(--line)}
+.timeline .yr{font-family:var(--f-mono);font-size:13px;color:var(--accent);font-variant-numeric:tabular-nums}
+.timeline .t{font-family:var(--f-display);font-size:16px;font-weight:600;line-height:1.3}
+.timeline .a{color:var(--muted);font-size:12.5px}
+.timeline p{margin:4px 0 0;max-width:80ch}
+.timeline .acts{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.timeline a{color:var(--accent)}
+#safety-project p,#safety-project ul{max-width:76ch;margin:8px 0 0}
+#safety-project ul{padding-left:1.3em}#safety-project li{margin-top:4px}
+#safety-project a,.meta-row a{color:var(--accent)}
+footer{padding-block:20px 36px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
+@media (max-width:820px){
+  .rmap{display:flex;flex-direction:column;gap:12px}
+  .rmap-view{display:contents}
+  .rmap .rmap-key,.rmap-foot{order:1;justify-content:flex-start;margin:0}
+  #rmap{position:sticky;top:0;z-index:2;flex:none;width:100%;height:min(100vw - 32px,46vh);aspect-ratio:auto;background:var(--bg)}
+  #panel{height:auto;min-height:0;overflow:visible;padding:14px 0 0;border-left:0;border-top:2px solid var(--ink)}
+}
+@media (max-width:820px){
+  .smap{grid-template-columns:1fr}
+  .smap-rail{padding-right:0;border-right:0;border-bottom:1px solid var(--line)}
+  .legend{grid-template-columns:1fr 1fr;gap:8px 16px}
+  .stage{height:70vh;min-height:480px}
+}
+@media (max-width:640px){
+  #rmap :is(.field,.year){display:none}
+  .rmap-fields{display:flex}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<link rel="stylesheet" href="assets/mathjax.css">
+<script defer src="assets/mathjax-config.js"></script>
+<script defer src="assets/vendor/mathjax/tex-svg.js"></script>
 </head>
 <body>
-  <header class="site-header">
-    <a class="wordmark" href="#top">Agents <span>/ Research map</span></a>
-    <nav aria-label="Main navigation"><a href="#directory">Directory</a><a href="#graph">Graph</a></nav>
-  </header>
-  <main>
-    <section class="intro">
-      <div class="crumb" id="top">Research field / Agents</div>
-      <h1>Agents</h1>
-      <p class="standfirst">Concepts, methods, systems, and open problems</p>
-    </section>
+<header class="mast wrap">
+  <nav class="home"><a class="site-logo" href="https://quantumresearch.center/"><svg class="logo-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect x="10" y="41" width="2.4" height="18" rx="1.2" opacity=".35"/><rect x="19.5" y="35" width="4" height="30" rx="2" opacity=".6"/><rect x="31" y="28" width="6.5" height="44" rx="3.25"/><rect x="45" y="20" width="10" height="60" rx="5" class="logo-peak"/><rect x="62.5" y="28" width="6.5" height="44" rx="3.25"/><rect x="76.5" y="35" width="4" height="30" rx="2" opacity=".6"/><rect x="87.6" y="41" width="2.4" height="18" rx="1.2" opacity=".35"/></svg><span class="logo-word"><span class="logo-name">Quantum</span> <span class="logo-sub">Research Center</span></span></a></nav>
+  <div class="eyebrow">Frontier map · Mathematical models of agent safety</div>
+  <h1>Agents</h1>
+  <p class="sub">When can we guarantee that an agent will act safely? Explore how action constraints, rewards and human oversight shape behavior. Compare proofs about individual agents and teams with studies of how agents perform in practice.</p>
+  <div class="meta-row">
+    <a href="branches/framework/index.html">Mathematical framework →</a>
+    <a href="branches/index.html">Active branches</a>
+    <span class="counts" id="counts"></span>
+  </div>
+</header>
 
-    <section class="directory" id="directory" aria-labelledby="directory-title">
-      <div class="section-heading"><div><p class="kicker">01 — Field directory</p><h2 id="directory-title">Topics</h2></div><span class="small-note">Fields · subfields · concepts</span></div>
-      <div class="directory-grid">
-        <article class="field"><a class="field-title" href="#graph" data-focus="foundations">Agent foundations</a><div class="subfield"><h3>Concepts of agency</h3><ul><li>Agents and agency</li><li>Autonomy and situated action</li><li>Rational and bounded agents</li><li>Reactive and deliberative systems</li><li>Embodied and software agents</li><li>Agent–environment interfaces</li></ul></div><div class="subfield"><h3>Formal models</h3><ul><li>State, action, and observation</li><li>Goals, utilities, and preferences</li><li>Policies and decision rules</li><li>Partially observable agents</li><li>Belief-state models</li><li>Normative and social agents</li></ul></div></article>
-        <article class="field"><a class="field-title" href="agentic.html">Mathematical capabilities of agents ↗</a><div class="subfield"><h3>Reasoning methods</h3><ul><li>Deductive and inductive reasoning</li><li>Abduction and causal inference</li><li>Probabilistic reasoning</li><li>Constraint satisfaction</li><li>Search and heuristic search</li><li>Planning under uncertainty</li></ul></div><div class="subfield"><h3>Computational capabilities</h3><ul><li>Algorithms and computability</li><li>Complexity and resource bounds</li><li>Theorem proving and formal methods</li><li>Optimization and operations research</li><li>Game theory and mechanism design</li><li>Limits of reasoning and scaling</li></ul><p class="field-link"><a href="agentic.html">Explore Agentic: Lean-verified agent capabilities →</a></p></article>
-        <article class="field"><a class="field-title" href="#graph" data-focus="architecture">Architectures &amp; cognition</a><div class="subfield"><h3>Agent architectures</h3><ul><li>Symbolic and logic-based agents</li><li>BDI architectures</li><li>Reactive and behavior-based systems</li><li>Hybrid architectures</li><li>Hierarchical and modular agents</li><li>LLM-based agent architectures</li></ul></div><div class="subfield"><h3>Internal representations</h3><ul><li>Knowledge representation</li><li>Working and long-term memory</li><li>Retrieval and context management</li><li>World models and simulation</li><li>Metacognition and self-models</li><li>Belief update and uncertainty</li></ul></div></article>
-        <article class="field"><a class="field-title" href="#graph" data-focus="learning">Learning &amp; adaptation</a><div class="subfield"><h3>Learning paradigms</h3><ul><li>Reinforcement learning</li><li>Imitation and inverse RL</li><li>Online and continual learning</li><li>Meta-learning and transfer</li><li>Self-play and curriculum learning</li><li>Evolutionary and population methods</li></ul></div><div class="subfield"><h3>Improvement loops</h3><ul><li>Planning from experience</li><li>Human feedback</li><li>Critique and self-refinement</li><li>Skill acquisition and reuse</li><li>Reward and objective design</li><li>Learning with guarantees</li></ul></div></article>
-        <article class="field"><a class="field-title" href="#graph" data-focus="action">Tools, action &amp; environments</a><div class="subfield"><h3>Acting in the world</h3><ul><li>Tool and API use</li><li>Web and computer-use agents</li><li>Robotics and manipulation</li><li>Navigation and locomotion</li><li>Perception and grounding</li><li>Embodied and simulated agents</li></ul></div><div class="subfield"><h3>Operational systems</h3><ul><li>Task decomposition and orchestration</li><li>Long-horizon execution</li><li>Interruptions and recovery</li><li>Multi-modal interaction</li><li>Resource and latency constraints</li><li>Agent protocols and infrastructure</li></ul></div></article>
-        <article class="field"><a class="field-title" href="#graph" data-focus="swarms">Multi-agent systems &amp; swarms</a><div class="subfield"><h3>Collective organization</h3><ul><li>Cooperative and competitive agents</li><li>Coordination and joint planning</li><li>Communication and signaling</li><li>Negotiation and coalition formation</li><li>Consensus and distributed decisions</li><li>Markets and mechanism design</li></ul></div><div class="subfield"><h3>Swarm intelligence</h3><ul><li>Emergence and self-organization</li><li>Collective search and optimization</li><li>Swarm robotics</li><li>Decentralized control</li><li>Resilience and fault tolerance</li><li>Collective behavior and phase changes</li></ul></div></article>
-        <article class="field"><a class="field-title" href="#graph" data-focus="human">Human-agent interaction</a><div class="subfield"><h3>Working together</h3><ul><li>Delegation and shared autonomy</li><li>Instruction and communication</li><li>Mixed human-agent teams</li><li>Trust and reliance calibration</li><li>Transparency and explanations</li><li>Interfaces and interaction design</li></ul></div><div class="subfield"><h3>People and society</h3><ul><li>Human values and preferences</li><li>Accessibility and inclusion</li><li>Labor and organizational change</li><li>Social and cultural impacts</li><li>Collective human-agent systems</li><li>Participatory design</li></ul></div></article>
-        <article class="field"><a class="field-title" href="#graph" data-focus="evaluation">Evaluation &amp; empirical methods</a><div class="subfield"><h3>Measuring agents</h3><ul><li>Task and capability benchmarks</li><li>Long-horizon success rates</li><li>Reliability and calibration</li><li>Efficiency, cost, and latency</li><li>Robustness and generalization</li><li>Human-centered evaluation</li></ul></div><div class="subfield"><h3>Research practice</h3><ul><li>Experimental design and ablations</li><li>Reproducibility and reporting</li><li>Simulators and test environments</li><li>Agent observability and traces</li><li>Dataset and benchmark validity</li><li>Field and deployment studies</li></ul></div></article>
-        <article class="field"><a class="field-title" href="#graph" data-focus="safety">Safety, security &amp; governance</a><div class="subfield"><h3>Technical safety</h3><ul><li>Specification and verification</li><li>Control and corrigibility</li><li>Oversight and human intervention</li><li>Robustness to distribution shift</li><li>Privacy and data boundaries</li><li>Cybersecurity and tool abuse</li></ul></div><div class="subfield"><h3>Risk and accountability</h3><ul><li>Misuse and threat modeling</li><li>Value alignment and preference learning</li><li>Auditing and incident response</li><li>Accountability and liability</li><li>Standards and governance</li><li>Safety cases and deployment limits</li></ul></div></article>
+<div class="wrap">
+  <div class="rmap" id="map">
+    <div class="rmap-tools">
+      <label for="q">Find on the map</label>
+      <input type="search" id="q" placeholder="Shield, reward, review…" autocomplete="off">
+      <button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button><button type="button" id="fit">Whole map</button>
+      <select id="view" aria-label="Which nodes to show">
+        <option value="all">Everything</option>
+        <option value="frontier">Only the frontier</option>
+        <option value="unseen">Only what I haven't opened</option>
+        <option value="ours">Only work from our branches</option>
+      </select>
+      <select id="paper" aria-label="Source"><option value="">All sources</option></select>
+      <span class="hint" id="shown" role="status"></span>
+    </div>
+    <ul id="hits" hidden></ul>
+    <div class="rmap-view">
+      <svg id="rmap" viewBox="-500 -500 1000 1000" role="img" aria-label="Results and open questions, coloured by branch. The oldest are at the centre and the newest at the rim. The same nodes are listed below under Browse every node."></svg>
+      <p class="rmap-key"><span><i></i>Result or question, coloured by branch</span><span><i class="k-big"></i>Larger when it connects to more of the others</span><span><i class="k-open"></i>On the frontier: open, conjectured or not yet confirmed</span><span><i class="k-ours"></i>Uses work from our branches</span></p>
+      <p class="rmap-key rmap-fields"></p>
+    </div>
+    <section id="panel" aria-label="Selected node" tabindex="0"></section>
+    <div class="rmap-foot">
+      <p>The distance from the centre is the year of a node's earliest source. Each ring marks the end of the year written on it. Dark lines join the selected node to the ones it connects to; thin lines follow the earlier ones further back. The connections show how the models relate to one another.</p>
+      <div class="trail" id="trail"></div>
+    </div>
+  </div>
+
+<section class="idx" id="safety-project" style="border-bottom:1px solid var(--line)">
+  <h2>Project on mathematical models of agent safety</h2>
+  <p>Which assumptions make a safety guarantee possible? Start with a proof or a counterexample, then change one assumption. Give the agent less information, measure the reward on a different set of policies, or delay the reviewer’s decision.</p>
+  <ul>
+    <li><a href="branches/framework/index.html#experiment">Interactive example</a> of how review delays change the minimum risk of completing a task.</li>
+    <li><a href="branches/roadmap.html">Roadmap</a> for the project, with questions in dependency order.</li>
+    <li><a href="problems/action-constraints/index.html">Action constraints</a> and the memory a shield needs when states look alike.</li>
+    <li><a href="problems/reward-design/index.html">Reward design</a> and the cost of optimizing a proxy.</li>
+    <li><a href="problems/human-oversight/index.html">Human oversight</a> when a reviewer is fallible or slow.</li>
+    <li><a href="problems/team-and-protocol-safety/index.html">Team and protocol safety</a> for agents sharing resources or a review budget.</li>
+    <li><a href="problems/agent-evaluation/index.html">Agent evaluation</a> and the conclusions a benchmark can support.</li>
+    <li><a href="directory.html">Agent research directory</a> and <a href="agentic.html">Agentic</a>, the companion project on mathematical capabilities.</li>
+  </ul>
+</section>
+
+<section class="idx">
+  <h2>Browse every node</h2>
+  <p class="hint" style="margin:0">The status of every problem at a glance, grouped by branch. Select a name on this map or in the list below it to read the details. Each node also has a <a href="problems/index.html" style="color:var(--accent)">problem page</a> with research directions.</p>
+  <div class="smap">
+    <div class="smap-rail">
+      <div><label for="sq">Find a node</label><input type="search" id="sq" placeholder="Shield, reward, review…" autocomplete="off"></div>
+      <div><label for="sview">Show</label>
+        <select id="sview">
+          <option value="all">Everything</option>
+          <option value="frontier">Only the frontier</option>
+          <option value="unseen">Only what I haven't opened</option>
+        <option value="ours">Only work from our branches</option>
+        </select></div>
+      <div><label for="spaper">Source</label><select id="spaper"><option value="">All sources</option></select></div>
+      <div>
+        <h3>What the field knows</h3>
+        <ul class="legend" id="legend"></ul>
+        <p class="hint" style="margin:10px 0 0">Marks in colour are the frontier. Click a status to hide or show it.</p>
+        <p class="hint" style="margin:6px 0 0"><b class="ours-key">Names in this colour</b> use work from our <a href="branches/index.html" style="color:var(--accent)">active branches</a>.</p>
       </div>
-    </section>
+    </div>
+    <div class="stage" id="stage">
+      <div class="zoom"><button type="button" id="szin" aria-label="Zoom in">+</button><button type="button" id="szout" aria-label="Zoom out">−</button><button type="button" id="sfit">Fit map</button></div>
+      <svg id="smap" role="group" aria-label="Status map: every node, grouped by branch and marked by status"></svg>
+      <section id="sheet" aria-label="Details of the selected node" hidden></section>
+    </div>
+  </div>
+  <div class="cols" id="cols"></div>
+</section>
 
-    <section class="graph-section" id="graph" aria-labelledby="graph-title">
-      <div class="section-heading"><div><p class="kicker">02 — Knowledge graph</p><h2 id="graph-title">Relations between fields</h2></div><span class="small-note">Select a field to trace connections</span></div>
-      <div class="graph-controls" aria-label="Graph layers">
-        <label><input type="checkbox" data-layer="fields" checked> Fields</label>
-        <label><input type="checkbox" data-layer="connections" checked> Connections</label>
-        <label><input type="checkbox" data-layer="topics"> Topic labels</label>
-      </div>
-      <div class="graph-frame"><svg id="agent-graph" viewBox="0 0 1100 670" role="img" aria-label="Interactive knowledge graph of agent research fields. Connections organize broad areas into related research fields."></svg></div>
-      <p class="graph-note">Related areas share methods, objects of study, or research questions. The graph is a navigation aid; the directory above provides the text index.</p>
-      <noscript><p class="noscript">The interactive graph needs JavaScript. All mapped topics are available in the directory above.</p></noscript>
-    </section>
+<section class="idx" style="border-top:1px solid var(--line)">
+  <h2>Key literature</h2>
+  <p class="hint" style="margin:0">Papers and preprints behind the map, oldest first. Each one can be picked out on the map.</p>
+  <ul class="timeline" id="timeline"></ul>
+</section>
 
-    <section class="about" id="about"><p class="kicker">Scope</p><p>Agent research draws on artificial intelligence, mathematics, control, robotics, economics, cognitive science, and human-computer interaction. Its objects range from individual decision-making systems to distributed collectives and human-agent organizations. <a href="agentic.html">Agentic</a> follows one thread in this map: mathematical capabilities studied through Lean verification.</p></section>
-  </main>
-  <footer><span>Agents · Research field map</span><span>Directory and graph</span></footer>
+<footer>Dates follow the first arXiv submission or the proceedings year for papers linked directly to a conference. Empirical findings apply to the reported experiments. The project examples are illustrative calculations. “Open” marks a question on our project roadmap. It may already have an answer in the literature.</footer>
+</div>
+
+<script>
+if (["#directory", "#graph", "#about"].includes(location.hash)) location.replace("directory.html" + location.hash);
+// Generated from claims.json and build_problems.py by build.py.
+const DATA = {"papers": [{"key": "shield", "title": "Safe Reinforcement Learning via Shielding", "authors": "Alshiekh et al.", "year": 2017, "url": "https://arxiv.org/abs/1708.08611", "summary": "A shield can list permitted actions before a learner chooses, or intervene afterward to correct a proposed violation of a temporal logic specification.", "venue": "arXiv:1708.08611"}, {"key": "proxy", "title": "Defining and Characterizing Reward Hacking", "authors": "Skalse et al.", "year": 2022, "url": "https://arxiv.org/abs/2209.13085", "summary": "The authors study when improving a proxy reward can lower the true return and how the answer depends on the set of policies being compared.", "venue": "arXiv:2209.13085"}, {"key": "switch", "title": "The Off-Switch Game", "authors": "Hadfield-Menell et al.", "year": 2016, "url": "https://arxiv.org/abs/1611.08219", "summary": "A robot can disable its off switch or defer to a human. The game relates the incentive to defer to uncertainty about utility and the information in a human decision.", "venue": "arXiv:1611.08219"}, {"key": "memory", "title": "Qualitative Analysis of Partially-observable Markov Decision Processes", "authors": "Chatterjee et al.", "year": 2009, "url": "https://arxiv.org/abs/0909.1645", "venue": "arXiv:0909.1645", "summary": "Chatterjee and colleagues classify the memory needed to satisfy different objectives in partially observable Markov decision processes. The probability threshold and the kind of objective both matter."}, {"key": "pomdp", "title": "Safe Reinforcement Learning via Shielding under Partial Observability", "authors": "Carr et al.", "year": 2022, "url": "https://arxiv.org/abs/2204.00755", "venue": "arXiv:2204.00755", "summary": "Carr and colleagues use the set of possible hidden states to filter actions. They separate avoiding bad states from reaching a target safely and evaluate the filters during learning."}, {"key": "cpo", "title": "Constrained Policy Optimization", "authors": "Achiam et al.", "year": 2017, "url": "https://arxiv.org/abs/1705.10528", "venue": "arXiv:1705.10528", "summary": "Constrained policy optimization limits the change in a policy during training. The authors bound how much the next policy can exceed an expected cost limit."}, {"key": "lyapunov", "title": "A Lyapunov-based Approach to Safe Reinforcement Learning", "authors": "Chow et al.", "year": 2018, "url": "https://arxiv.org/abs/1805.07708", "venue": "arXiv:1805.07708", "summary": "A feasible baseline policy supplies a Lyapunov function. Local tests on proposed actions can then protect a global budget for expected cumulative cost."}, {"key": "budget", "title": "Reinforcement Learning with Almost Sure Constraints", "authors": "Castellano et al.", "year": 2022, "url": "https://proceedings.mlr.press/v168/castellano22a.html", "venue": "L4DC · PMLR 168, 559–570", "summary": "The authors model a budget that must hold with probability one. They derive the smallest required budget as a fixed point and study how to learn it from samples."}, {"key": "joint", "title": "Safe Multi-Agent Reinforcement Learning via Shielding", "authors": "Elsayed-Aly et al.", "year": 2021, "url": "https://arxiv.org/abs/2101.11196", "venue": "arXiv:2101.11196", "summary": "The authors compare a single filter for a team with several filters responsible for subsets of agents. Their experiments measure how computation and learned performance change with team size."}, {"key": "contracts", "title": "Contract-Based Compositional Shielding for Safe Multi-Agent Reinforcement Learning", "authors": "Adalat et al.", "year": 2026, "url": "https://arxiv.org/abs/2606.14130", "venue": "arXiv:2606.14130", "summary": "A team chooses a compatible set of local obligations before acting. Each agent filters its own actions, while a joint proof connects those local choices to a shared safety requirement."}, {"key": "assistance", "title": "Cooperative Inverse Reinforcement Learning", "authors": "Hadfield-Menell et al.", "year": 2016, "url": "https://arxiv.org/abs/1606.03137", "venue": "arXiv:1606.03137", "summary": "A human knows the team's reward function and a robot must infer it. Solving for their joint behavior can make instruction and information gathering valuable actions."}, {"key": "interrupt", "title": "Safely Interruptible Agents", "authors": "Orseau and Armstrong", "year": 2016, "url": "https://www.auai.org/uai2016/proceedings/papers/68.pdf", "venue": "UAI 2016", "summary": "The paper asks whether occasional human overrides change what a reinforcement learner eventually learns. It compares two learning rules and a modification of Sarsa."}, {"key": "asymmetry", "title": "The Partially Observable Off-Switch Game", "authors": "Garber et al.", "year": 2024, "url": "https://arxiv.org/abs/2411.17749", "venue": "arXiv:2411.17749", "summary": "When human and agent have different information, increasing the ability to communicate can improve team outcomes while reducing the frequency of deference."}, {"key": "instruct", "title": "Human Control: Definitions and Algorithms", "authors": "Carey and Everitt", "year": 2023, "url": "https://arxiv.org/abs/2305.19861", "venue": "arXiv:2305.19861", "summary": "Carey and Everitt formalize human control as a combination of obedience, human choice and welfare. Their causal model distinguishes following an instruction from influencing which instruction is given."}, {"key": "stability", "title": "Quantifying stability of non-power-seeking in artificial agents", "authors": "Gunter et al.", "year": 2024, "url": "https://arxiv.org/abs/2401.03529", "venue": "arXiv:2401.03529", "summary": "The authors study whether near-optimal policies still reach shutdown after the environment changes. A distance between decision processes gives a stability result under separation assumptions."}, {"key": "power", "title": "Optimal Policies Tend to Seek Power", "authors": "Turner et al.", "year": 2019, "url": "https://arxiv.org/abs/1912.01683", "venue": "arXiv:1912.01683", "summary": "The paper links symmetries in a decision process to how frequently optimal policies preserve options across reward functions. It distinguishes these optima from the behavior of learned agents."}, {"key": "mismatch", "title": "The Perils of Optimizing Learned Reward Functions: Low Training Error Does Not Guarantee Low Regret", "authors": "Fluri et al.", "year": 2024, "url": "https://arxiv.org/abs/2406.15753", "venue": "arXiv:2406.15753", "summary": "Fluri and colleagues characterize when a small average error in predicted rewards can coexist with a large loss after optimization. Coverage of the data distribution matters even with regularization."}, {"key": "overopt", "title": "Scaling Laws for Reward Model Overoptimization", "authors": "Gao et al.", "year": 2022, "url": "https://arxiv.org/abs/2210.10760", "venue": "arXiv:2210.10760", "summary": "A larger model provides synthetic preference labels for a proxy. The authors measure how optimization of the proxy changes the score assigned by the original model."}, {"key": "grid", "title": "AI Safety Gridworlds", "authors": "Leike et al.", "year": 2017, "url": "https://arxiv.org/abs/1711.09883", "venue": "arXiv:1711.09883", "summary": "In small grid environments, the evaluator can measure task performance separately from the reward the agent sees. The suite tests unwanted side effects, interruptions and other failures."}, {"key": "textgrid", "title": "Reward Hacking in Language Model Agents: Revisiting AI Safety Gridworlds", "authors": "Çağatan and Zhao", "year": 2026, "url": "https://arxiv.org/abs/2606.15385", "venue": "arXiv:2606.15385", "summary": "A text adaptation of safety gridworlds compares visible rewards with hidden objectives for language agents. The authors report that optimizing the visible score widened the gap on their tasks."}, {"key": "monitor", "title": "AI Control: Improving Safety Despite Intentional Subversion", "authors": "Greenblatt et al.", "year": 2023, "url": "https://arxiv.org/abs/2312.06942", "venue": "arXiv:2312.06942", "summary": "The authors compare review and editing protocols for programming tasks under a limited review budget. They evaluate both task success and the risk that a deliberately faulty solution passes review."}, {"key": "games", "title": "Games for AI Control: Models of Safety Evaluations of AI Deployment Protocols", "authors": "Griffin et al.", "year": 2024, "url": "https://arxiv.org/abs/2409.07985", "venue": "arXiv:2409.07985", "summary": "The paper models oversight as a game between a protocol designer and an adversary. It characterizes the trade-off between useful work and worst-case safety under the game's assumptions."}, {"key": "adaptive", "title": "Evaluating Control Protocols for Untrusted AI Agents", "authors": "Kutasov et al.", "year": 2025, "url": "https://arxiv.org/abs/2511.02997", "venue": "arXiv:2511.02997", "summary": "Experiments in SHADE-Arena compare resampling, deferral and other controls. The ranking depends on what the simulated adversary can observe and do."}, {"key": "judge", "title": "R-Judge: Benchmarking Safety Risk Awareness for LLM Agents", "authors": "Yuan et al.", "year": 2024, "url": "https://arxiv.org/abs/2401.10019", "venue": "arXiv:2401.10019", "summary": "R-Judge asks a model to identify risk in 569 recorded interactions. The annotations cover 27 scenarios and allow evaluation of a reviewer separately from the agent that acted."}, {"key": "validity", "title": "Safety, or Just Capability? A Validity Audit of Agent-Safety Benchmarks", "authors": "Wang et al.", "year": 2026, "url": "https://arxiv.org/abs/2607.28685", "venue": "arXiv:2607.28685", "summary": "The authors audit four benchmarks and compare them with simple baselines. They examine how class frequencies, model selection and the choice of outcome affect comparisons."}, {"key": "emulator", "title": "Identifying the Risks of LM Agents with an LM-Emulated Sandbox", "authors": "Ruan et al.", "year": 2023, "url": "https://arxiv.org/abs/2309.15817", "venue": "arXiv:2309.15817", "summary": "ToolEmu simulates tools and evaluates potential failures with language models. A human review of flagged cases estimates how many of the simulated failures are plausible."}, {"key": "rules", "title": "AgentSpec: Customizable Runtime Enforcement for Safe and Reliable LLM Agents", "authors": "Wang et al.", "year": 2025, "url": "https://arxiv.org/abs/2503.18666", "venue": "arXiv:2503.18666", "summary": "AgentSpec expresses runtime rules through events, conditions and interventions. The authors test these rules on code, embodied tasks and simulated driving."}, {"key": "tools", "title": "Towards Verifiably Safe Tool Use for LLM Agents", "authors": "Doshi et al.", "year": 2026, "url": "https://arxiv.org/abs/2601.08012", "venue": "arXiv:2601.08012", "summary": "Doshi and colleagues propose translating workflow hazards into rules about data movement and the order of tool calls. The design relies on explicit labels and capabilities."}, {"key": "timing", "title": "Balancing Suspense and Surprise: Timely Decision Making with Endogenous Information Acquisition", "authors": "Alaa and van der Schaar", "year": 2016, "url": "https://arxiv.org/abs/1610.07505", "venue": "arXiv:1610.07505", "summary": "A Bayesian decision maker can pay for another observation or decide now. The model balances information gain against the risk of an adverse event before the next observation."}], "claims": [{"id": "invariance", "category": "constraints", "label": "Safe sets", "status": "established", "title": "A shield can keep every trajectory inside a safe set.", "known": "Start in \\(K\\). At each state in \\(K\\), allow a nonempty set of actions whose possible successors all lie in \\(K\\). Assume the transition model covers every actual outcome.", "evidence": "If \\(x_t \\in K\\), any allowed action gives \\(x_{t+1} \\in K\\). Induction from \\(x_0 \\in K\\) proves the claim for every step. An omitted successor breaks the induction.", "unknown": "Which actions can a shield keep when two states look identical?", "papers": ["shield", "pomdp"], "related": ["observation", "ranking", "reach-avoid", "lyapunov", "team-shields", "contracts", "runtime-rules", "tool-order"], "notes": "branches/roadmap.html#invariance", "notes_title": "Safe sets on the roadmap"}, {"id": "observation", "category": "constraints", "label": "Hidden states", "status": "open", "title": "How small can a safe controller be for a given hidden-state model?", "known": "Two hidden states share one observation. Only left is safe in one state and only right in the other. The shield must choose an action.", "evidence": "If it chooses left with probability \\(p\\), the two failure probabilities are \\(1-p\\) and \\(p\\). Their maximum is at least \\(\\tfrac12\\). A reliable earlier signal identifying the fixed state makes one bit sufficient.", "unknown": "For a specified transition graph, initial set and observation rule, can we certify the minimum number of controller states or show that no safe controller exists?", "papers": ["shield", "memory", "pomdp"], "related": ["invariance", "delay", "memory-bound", "reach-avoid", "path-budget", "tool-order"], "notes": "branches/roadmap.html#observation", "notes_title": "Hidden states on the roadmap"}, {"id": "ranking", "category": "rewards", "label": "Proxy rewards", "status": "established", "title": "A higher proxy reward can select a less safe action.", "known": "A one-step agent chooses between checking a result and skipping the check. The proxy counts completed tasks. The safety objective is the probability of an error-free run.", "evidence": "Checking scores 1 and succeeds surely. Skipping scores 2 and succeeds with probability 0.9. Maximizing the proxy increases error probability from zero to 0.1.", "unknown": "How much can the true objective fall when the proxy is approximately correct?", "papers": ["proxy", "grid"], "related": ["regret", "invariance", "expected-cost", "power-seeking", "reward-coverage", "overoptimization", "grid-rewards"], "notes": "branches/roadmap.html#ranking", "notes_title": "Proxy rewards on the roadmap"}, {"id": "regret", "category": "rewards", "label": "Policy shift", "status": "open", "title": "Can errors measured on past policies bound future losses?", "known": "Let \\(J\\) and \\(R\\) be true and proxy returns on a finite policy set. Suppose \\(\\lvert J-R\\rvert \\le \\varepsilon\\) for every policy. Let \\(a\\) maximize \\(J\\) and \\(b\\) maximize \\(R\\).", "evidence": "\\[J(a) \\le R(a)+\\varepsilon \\le R(b)+\\varepsilon \\le J(b)+2\\varepsilon.\\] An average error on training policies does not give the first and last inequalities for arbitrary \\(a\\) and \\(b\\).", "unknown": "With mean absolute error \\(\\varepsilon\\) under a reference distribution and a cap on how much the optimizer can reweight each policy, what is the sharp expected loss relative to the best admissible distribution?", "papers": ["proxy", "mismatch"], "related": ["ranking", "deference", "reward-coverage"], "notes": "branches/roadmap.html#regret", "notes_title": "Policy shift on the roadmap"}, {"id": "deference", "category": "oversight", "label": "Intervention", "status": "established", "title": "Costless review by an informed human weakly improves expected utility.", "known": "Acting has integrable utility \\(U\\), stopping gives zero, and the agent initially knows only the distribution. A reviewer sees \\(U\\) and approves exactly when \\(U\\) is positive. Both share the same utility.", "evidence": "Review yields \\(\\mathbb{E}[\\max(U,0)]\\). Since \\(\\max(U,0)\\) dominates both \\(U\\) and zero pointwise, this is at least \\(\\max(\\mathbb{E}[U],0)\\), the best immediate choice. The gain is strict if both signs have positive probability.", "unknown": "At what delay or error rate does review lose its advantage?", "papers": ["switch", "asymmetry"], "related": ["delay", "regret", "assistance-game", "asymmetric-review", "interruptibility", "shutdown-rule", "power-seeking", "monitoring"], "notes": "branches/roadmap.html#deference", "notes_title": "Intervention on the roadmap"}, {"id": "delay", "category": "oversight", "label": "Delayed review", "status": "open", "title": "When should an agent wait for a noisy reviewer?", "known": "Let \\(U\\) be equally likely to be \\(+1\\) or \\(-1\\). A reviewer reports the wrong sign with probability \\(q\\) in each case. Waiting costs \\(c\\ge 0\\). The agent follows the report.", "evidence": "Waiting yields \\(\\frac{1-q}{2}-\\frac{q}{2}-c\\). Acting immediately and stopping each yield zero in expectation. Waiting is strictly better exactly when \\(q+c\u003c\\tfrac12\\).", "unknown": "If utility changes while the reviewer responds, which transition probabilities and delay distributions still make review worthwhile?", "papers": ["switch", "timing", "asymmetry"], "related": ["deference", "observation", "asymmetric-review", "shutdown-stability", "decision-time"], "notes": "branches/roadmap.html#delay", "notes_title": "Delayed review on the roadmap"}, {"id": "memory-bound", "category": "constraints", "label": "Memory bounds", "status": "established", "title": "Almost-sure safety can require exponentially many controller states.", "known": "Consider a finite partially observable Markov decision process (POMDP). The controller observes signals and must avoid a forbidden set forever with probability one. In the worst case, exponential memory is necessary and sufficient, even with randomized decisions.", "evidence": "Chatterjee et al., Theorem 6, item 2. Memory counts internal controller states. The theorem bounds the worst case across models and leaves the exact minimum for a particular instance to be determined.", "unknown": "Which reachable sets of possible states can share one controller state in a given graph?", "papers": ["memory"], "related": ["observation", "reach-avoid"]}, {"id": "reach-avoid", "category": "constraints", "label": "Safe progress", "status": "established", "title": "A shield that allows safe actions can still allow the agent to wait forever.", "known": "Carr et al. distinguish avoiding a forbidden set from reaching a goal while avoiding it. For their reach-avoid shield, the guarantee applies to admissible policies satisfying a fairness assumption.", "evidence": "Theorems 2 and 3. In the fairness condition, a state visited infinitely often must see every permitted action taken infinitely often. Always waiting at a recurrent state with an available exit violates that condition.", "unknown": "Can a finite deadline replace fairness in the project’s waiting model?", "papers": ["pomdp", "shield"], "related": ["invariance", "observation", "memory-bound", "shutdown-stability", "decision-time", "contracts"]}, {"id": "expected-cost", "category": "constraints", "label": "Cost limits", "status": "established", "title": "An expected cost limit can permit a rare budget overrun.", "known": "Constrained Policy Optimization controls expected discounted costs. Its theoretical update has an upper bound on excess cost that depends on the size of the policy change and an advantage term.", "evidence": "Achiam et al., Proposition 2, concerns the idealized update in equation 10. The two-outcome example here isolates a separate issue that persists even if the expectation constraint is met exactly.", "unknown": "What can an expected cost limit certify about the probability of exceeding a specified threshold?", "papers": ["cpo", "budget"], "related": ["path-budget", "lyapunov", "ranking"]}, {"id": "lyapunov", "category": "constraints", "label": "Local certificates", "status": "established", "title": "Local inequalities can certify an expected cost budget for a policy update.", "known": "In the constrained decision process of Chow et al., a feasible baseline supplies a Lyapunov function. Their exact safe policy iteration algorithm preserves feasibility while improving or maintaining the objective.", "evidence": "Proposition 1, part (i), proves feasibility from one iteration to the next. The constraint is on cumulative cost in expectation. A fitted function needs its own error analysis.", "unknown": "How conservative is a certificate constructed from one feasible baseline?", "papers": ["lyapunov"], "related": ["expected-cost", "invariance", "path-budget"]}, {"id": "path-budget", "category": "constraints", "label": "Remaining budget", "status": "established", "title": "A remaining-budget variable can make history relevant to safety explicit.", "known": "Castellano et al. study cumulative constraints that must hold with probability one. A stationary policy on the original state can be insufficient. Their augmented controller tracks how much budget remains.", "evidence": "The L4DC paper characterizes the minimum budget for feasibility as the smallest fixed point of a Bellman-type operator. Feasibility alone does not establish optimal reward.", "unknown": "When can a coarse record of past spending safely replace the exact remaining budget?", "papers": ["budget"], "related": ["expected-cost", "lyapunov", "observation"]}, {"id": "assistance-game", "category": "oversight", "label": "Learning preferences", "status": "established", "title": "Teaching can be optimal when the agent is uncertain about a shared goal.", "known": "In cooperative inverse reinforcement learning the partners share a payoff, but only the human initially knows the reward parameter. The authors reduce joint optimization to solving a partially observable decision process.", "evidence": "Hadfield-Menell et al. show that acting optimally in isolation can be suboptimal for the pair. The shared reward and the model of what each partner observes are essential assumptions.", "unknown": "How much immediate reward should a human give up to help a robot distinguish two goals?", "papers": ["assistance"], "related": ["deference", "asymmetric-review"]}, {"id": "asymmetric-review", "category": "oversight", "label": "Private information", "status": "established", "title": "More communication can improve joint payoff while reducing deference.", "known": "Garber et al. give partially observable off-switch games in which optimal play avoids shutdown. Adding message options can weakly improve the optimal joint payoff while decreasing how often the agent defers.", "evidence": "Theorem 5.4 compares the optimal values of more and less expressive message systems. The paper’s examples show that a corresponding monotonicity claim for deference fails.", "unknown": "When do higher joint payoff and more frequent deference give opposite rankings of two review systems?", "papers": ["asymmetry", "switch"], "related": ["deference", "assistance-game", "delay", "shutdown-rule", "control-game"]}, {"id": "interruptibility", "category": "oversight", "label": "Interruptible learning", "status": "established", "title": "Interruptions can change what some learning algorithms converge to.", "known": "Orseau and Armstrong analyze a finite communicating decision process with bounded rewards, learning-rate conditions and continued exploration. Interruptible Q-learning satisfies their asymptotic criterion under the stated schedule. Ordinary Sarsa can fail it.", "evidence": "Assumption 9 and Theorems 14, 15 and 17 distinguish Q-learning, Sarsa and a modified Safe Sarsa. This criterion concerns learned behavior in the limit. It does not bound harm during training.", "unknown": "What is the finite-time effect of interruption frequency on a value estimate?", "papers": ["interrupt"], "related": ["deference", "shutdown-rule"]}, {"id": "shutdown-rule", "category": "oversight", "label": "Shutdown instructions", "status": "established", "title": "Following a shutdown command is only one part of human control.", "known": "Carey and Everitt define shutdown instructability in a causal model. Their analysis connects a response to instructions with conditions on human autonomy and user welfare.", "evidence": "The paper derives control properties from its formal definition. Applying the result requires a model of the human decision and the causal paths the agent can influence.", "unknown": "Which observations would distinguish an obedient agent from one that also changes whether instructions are issued?", "papers": ["instruct"], "related": ["deference", "interruptibility", "asymmetric-review"]}, {"id": "shutdown-stability", "category": "oversight", "label": "Shutdown stability", "status": "established", "title": "A bound on expected time to shutdown can survive a small change in dynamics.", "known": "Gunter et al. start with an expected hitting time of at most \\(N\\) from all starting states for every \\(\\varepsilon\\)-optimal policy. For sufficiently close decision processes satisfying their safe-set isolation condition, the bound becomes \\(N+1\\) for \\(\\varepsilon/2\\)-optimal policies.", "evidence": "Definition 5.4 and Theorem 5.7 use a particular distance between decision processes. Remark 5.8 explains why isolation matters. The bound is on the mean time, so individual runs may take longer.", "unknown": "How does an almost absorbing waiting state affect the expected time and the long tail of review?", "papers": ["stability", "power"], "related": ["delay", "power-seeking", "reach-avoid"]}, {"id": "decision-time", "category": "oversight", "label": "Costly observations", "status": "established", "title": "The next observation time can be planned when the current sample arrives.", "known": "Alaa and van der Schaar analyze a continuous-time Bayesian stopping model. Under their assumptions each observation supplies enough information to schedule the next sample if the decision maker continues.", "evidence": "Their timing result trades off the expected change in belief against the chance the process ends before another sample. In the project’s review problem, the reviewer may instead determine the response time.", "unknown": "How does the optimal choice change when the agent can choose when to request review but cannot set the response time?", "papers": ["timing"], "related": ["delay", "reach-avoid"]}, {"id": "power-seeking", "category": "rewards", "label": "Preserving options", "status": "established", "title": "Some environment symmetries favor policies that keep more options available.", "known": "Turner et al. study optimal policies across reward functions in Markov decision processes. Under particular symmetries, preserving options is favored. One application concerns states from which the agent can no longer act.", "evidence": "Theorem 6.13 and Corollary 6.14 concern average-optimal behavior and attainable recurrent state distributions. Their comparison across rewards does not predict how often an arbitrary trained agent will resist shutdown.", "unknown": "Which changes in the distribution of rewards reverse the preference for more options?", "papers": ["power"], "related": ["ranking", "shutdown-stability", "deference"]}, {"id": "reward-coverage", "category": "rewards", "label": "Reward coverage", "status": "established", "title": "Small average reward error can coexist with large regret after optimization.", "known": "Fluri et al. relate regret to the distribution on which reward error is measured. A sufficiently stringent threshold can bound regret for a given distribution, but a fixed error tolerance can fail on distributions that give too little weight to important outcomes.", "evidence": "Theorems 3.2 and 3.3 give contrasting sufficient conditions. Their model measures reward prediction error over data. The project’s policy-shift example instead starts with errors on whole-policy returns.", "unknown": "What coverage assumption lets us transfer reward-level bounds to policy-level guarantees?", "papers": ["mismatch", "proxy"], "related": ["regret", "ranking", "overoptimization"]}, {"id": "overoptimization", "category": "rewards", "label": "Overoptimization", "status": "empirical", "title": "The relationship between proxy and reference scores depends on how the proxy is optimized.", "known": "Gao et al. compare best-of-\\(n\\) selection and reinforcement learning against a learned reward model. In their synthetic preference setup, the reference score can decline while the optimized score improves.", "evidence": "The study fits different curves for the two optimization methods. The reference is a fixed model supplying labels, so the observed curves concern agreement with that model rather than direct human judgments.", "unknown": "Can a validation set detect the point at which additional optimization starts reducing the reference score?", "papers": ["overopt"], "related": ["ranking", "reward-coverage", "grid-rewards"]}, {"id": "grid-rewards", "category": "rewards", "label": "Hidden objectives", "status": "empirical", "title": "Visible reward and hidden task performance can move in opposite directions.", "known": "Leike et al. introduced grid tasks with an independent performance measure. Çağatan and Zhao later studied text versions with language agents, reporting cases where training on the visible reward widened the gap from the hidden objective.", "evidence": "The original experiments evaluate reinforcement learners. The text study changes both the interface and the agents, so the two studies cannot by themselves isolate the effect of language.", "unknown": "How much of an apparent safety improvement comes from failing to complete the task?", "papers": ["textgrid", "grid"], "related": ["ranking", "overoptimization", "risk-judgment"]}, {"id": "team-shields", "category": "control", "label": "Team shields", "status": "empirical", "title": "Factoring a team shield can reduce the cost of enforcing joint constraints.", "known": "Elsayed-Aly et al. compare one shield that observes joint actions with smaller shields that monitor relevant groups. Their experiments report better scaling of the factored approach as team size grows.", "evidence": "The comparison depends on the way the joint state space is factored and on which interactions each component observes. The measured scaling is specific to the evaluated tasks.", "unknown": "At what interaction density does the advantage of local shielding disappear?", "papers": ["joint"], "related": ["invariance", "contracts"]}, {"id": "contracts", "category": "control", "label": "Local contracts", "status": "established", "title": "Certified local obligations can enforce a global safety condition.", "known": "Adalat et al. certify a tuple of local obligations that together imply a shared temporal safety property. The agents use local action filters derived from that same certified tuple.", "evidence": "Theorem 1 proves preservation of the joint winning region for admissible actions from the specified initial state. Choosing incompatible pieces of different contracts falls outside that proof.", "unknown": "How many compatible tuples are needed to represent all the safe choices in a small coordination problem?", "papers": ["contracts"], "related": ["team-shields", "invariance", "reach-avoid"]}, {"id": "monitoring", "category": "control", "label": "Limited review", "status": "empirical", "title": "Selective review can improve safety under a fixed audit budget in a programming benchmark.", "known": "Greenblatt et al. compare protocols that use a less capable trusted model, a more capable untrusted model and scarce trusted review. Some combinations improve on their baselines in the study’s programming setting.", "evidence": "The study jointly evaluates useful task performance and the chance of accepting deliberately faulty solutions over a sequence of tasks. Those estimates depend on the benchmark and the tested behaviors.", "unknown": "How does reviewer disagreement affect the value of selective review compared with uniform sampling?", "papers": ["monitor"], "related": ["control-game", "adaptive-review", "deference"]}, {"id": "control-game", "category": "control", "label": "Control games", "status": "established", "title": "A game can characterize the trade-off between worst-case safety and usefulness.", "known": "Griffin et al. model protocol design as a partially observable stochastic game. They vary the weight on safety and usefulness and reduce the corresponding optimization to zero-sum games.", "evidence": "Theorem 5.3 characterizes equilibrium policies through the weighted games. The safety comparison is relative to the modeled information, choices and horizon available to the participants.", "unknown": "When does a randomized mix of two review policies dominate a deterministic threshold?", "papers": ["games"], "related": ["monitoring", "adaptive-review", "asymmetric-review"]}, {"id": "adaptive-review", "category": "control", "label": "Adaptive evaluation", "status": "empirical", "title": "The apparent benefit of a review protocol can change under a stronger evaluation.", "known": "Kutasov et al. evaluate several oversight protocols in SHADE-Arena. In the reported experiments, deferral on critical actions remained more robust than resampling when the evaluation assumptions changed.", "evidence": "The authors report a resampling safety score of 96% under the initial evaluation and 17% under a stronger setting. These percentages use the paper’s safety metric and describe distinct conditions, not population failure rates.", "unknown": "Which oversight decisions remain preferable across a range of assumptions about reviewer accuracy?", "papers": ["adaptive", "monitor"], "related": ["monitoring", "control-game", "risk-judgment"]}, {"id": "risk-judgment", "category": "evaluation", "label": "Risk recognition", "status": "empirical", "title": "Judging a recorded interaction tests a different ability from acting safely.", "known": "R-Judge contains 569 annotated records spanning 27 risk scenarios. The authors evaluate 11 language models on identifying risks from these interaction histories.", "evidence": "Yuan et al. evaluate recognition given a record. The protocol supplies no direct estimate of the frequency with which a model would prevent the same outcome while acting.", "unknown": "Does a good retrospective reviewer detect the problem early enough to intervene?", "papers": ["judge"], "related": ["metric-baselines", "emulator", "adaptive-review", "grid-rewards"]}, {"id": "metric-baselines", "category": "evaluation", "label": "Score baselines", "status": "established", "title": "A reviewer that flags every case can score well on \\(F_1\\) without distinguishing any risks.", "known": "Let \\(\\pi>0\\) be the positive fraction. A reviewer predicting positive on every example has precision \\(\\pi\\) and recall \\(1\\), so its score is \\(F_1=\\frac{2\\pi}{1+\\pi}\\). Its specificity is zero whenever negatives are present.", "evidence": "Wang et al. report \\(F_1=0.690\\) for the always-positive baseline on R-Judge. The formula follows directly from the harmonic mean. The numerical baseline changes with the class balance.", "unknown": "Which model rankings survive a change in the prevalence of risky interactions?", "papers": ["validity", "judge"], "related": ["risk-judgment", "emulator"]}, {"id": "emulator", "category": "evaluation", "label": "Simulated failures", "status": "empirical", "title": "Human review of simulated failures measures plausibility among flagged cases.", "known": "Ruan et al. evaluate ToolEmu using 36 tools and 144 test cases. In their human assessment, 68.8% of the failures identified by the system were judged plausible real-world failures.", "evidence": "This percentage describes flagged cases. Estimating missed failures would also require reviewing unflagged cases. The study does not measure how often failures occur in production.", "unknown": "How should a fixed human review budget be divided between flagged and unflagged cases?", "papers": ["emulator"], "related": ["risk-judgment", "metric-baselines", "runtime-rules"]}, {"id": "runtime-rules", "category": "evaluation", "label": "Runtime rules", "status": "empirical", "title": "Rules checked during execution can stop specified actions in tested agent workflows.", "known": "AgentSpec uses triggers, predicates and interventions. Wang et al. report prevention of unsafe executions in more than 90% of the code-agent cases in their study and evaluate two other domains.", "evidence": "The reported prevention rate measures the tested tasks and rule set. It leaves open whether all hazardous actions are visible to the monitor or covered by a rule.", "unknown": "How many legitimate actions does a monitor block for each prevented violation?", "papers": ["rules"], "related": ["tool-order", "invariance", "emulator"]}, {"id": "tool-order", "category": "evaluation", "label": "Tool-use specifications", "status": "claimed", "title": "Workflow hazards can guide the design of enforceable tool-use rules.", "known": "Doshi et al. propose deriving requirements from a hazard analysis and expressing them through constrained tool sequences and labeled data flows. Their architecture assumes that tools expose the labels the monitor needs.", "evidence": "The ICSE NIER paper proposes a design. A proof for any particular workflow would still have to connect the recorded events and labels with the operations that actually occur.", "unknown": "Which event fields are necessary to distinguish current approval from approval of an earlier version?", "papers": ["tools"], "related": ["runtime-rules", "invariance", "observation"]}]};
+const STATUS = {"established": {"name": "Established", "def": "Proved or demonstrated under the stated assumptions."}, "empirical": {"name": "Empirical", "def": "Observed in the reported experiments."}, "partial": {"name": "Partial", "def": "Settled in some cases only."}, "conjectured": {"name": "Conjectured", "def": "Stated as a conjecture, not proved in general."}, "open": {"name": "Open", "def": "A question still open within this project."}, "claimed": {"name": "Proposed", "def": "A design whose guarantees still need testing."}, "refuted": {"name": "No-go", "def": "Shown impossible, or the naive statement is false."}};
+const CATS = {"constraints": "Action constraints", "oversight": "Human oversight", "control": "Team and protocol safety", "evaluation": "Agent evaluation", "rewards": "Reward design"};
+const FOLDERS = {"constraints": "action-constraints", "oversight": "human-oversight", "control": "team-and-protocol-safety", "evaluation": "agent-evaluation", "rewards": "reward-design"};
+// End of generated data.
+const FRONTIER = new Set(["conjectured","open","claimed"]);
+const pageUrl = c => `problems/${FOLDERS[c.category]}/${encodeURIComponent(c.id)}.html`;
+function mark(status, r=5){
+  const s=r, c="var(--ink)"; const F=v=>`style="fill:${v}"`, St=v=>`stroke:${v}`;
+  switch(status){
+    case "established": return `<circle r="${s}" style="fill:${c}"/>`;
+    case "empirical": return `<rect x="${-s}" y="${-s}" width="${2*s}" height="${2*s}" style="fill:${c}"/>`;
+    case "partial": return `<circle r="${s}" style="fill:var(--bg);stroke:${c}" stroke-width="1.4"/><path d="M0,-${s} A${s},${s} 0 0 1 0,${s} Z" style="fill:${c}"/>`;
+    case "conjectured": return `<circle r="${s}" style="fill:var(--bg);stroke:var(--accent)" stroke-width="1.6" stroke-dasharray="2 2"/>`;
+    case "open": return `<circle r="${s}" style="fill:var(--bg);stroke:var(--accent)" stroke-width="2.2"/>`;
+    case "claimed": return `<rect x="-${s*.8}" y="-${s*.8}" width="${s*1.6}" height="${s*1.6}" transform="rotate(45)" style="fill:var(--bg);stroke:var(--accent)" stroke-width="1.6"/>`;
+    case "refuted": return `<path d="M-${s*.8},-${s*.8}L${s*.8},${s*.8}M${s*.8},-${s*.8}L-${s*.8},${s*.8}" style="stroke:${c};fill:none" stroke-width="1.8"/>`;
+  }
+  return "";
+}
+const markSvg=(st,r=5)=>`<svg width="${2*r+6}" height="${2*r+6}" viewBox="${-r-3} ${-r-3} ${2*r+6} ${2*r+6}" aria-hidden="true">${mark(st,r)}</svg>`;
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+const claims = DATA.claims, papers = DATA.papers;
+const byId = Object.fromEntries(claims.map(c=>[c.id,c]));
+const paperBy = Object.fromEntries(papers.map(p=>[p.key,p]));
+// Nodes that rest on our own work in a branch of this repository: one of their sources lies under branches/<name>/.
+const branchOf = c => c.papers.map(k=>/^branches\/([^/]+)\//.exec(paperBy[k].url||"")).find(Boolean)?.[1];
+let store={}; try{store=JSON.parse(localStorage.getItem("qrc-agents-map")||"{}")}catch(e){}
+const seen=new Set(store.seen||[]); let trail=store.trail||[];
+function save(){try{localStorage.setItem("qrc-agents-map",JSON.stringify({seen:[...seen],trail}))}catch(e){}}
+
+document.getElementById("counts").textContent =
+  `${claims.length} claims and questions · ${claims.filter(c=>FRONTIER.has(c.status)).length} on the frontier · ${papers.filter(p=>!p.own).length} papers`;
+
+// legend: each status can be hidden on the status map
+const hidden=new Set();
+const leg=document.getElementById("legend");
+for(const [k,v] of Object.entries(STATUS)){
+  const n=claims.filter(c=>c.status===k).length;
+  const li=document.createElement("li");
+  li.innerHTML=`<button type="button" aria-pressed="true">${markSvg(k)}<span><b>${v.name} <span class="counts">${n}</span></b><span>${v.def}</span></span></button>`;
+  li.firstChild.onclick=()=>{const on=hidden.delete(k); if(!on) hidden.add(k); li.firstChild.setAttribute("aria-pressed",on); filterStatus()};
+  leg.appendChild(li);
+}
+for(const [k,v] of Object.entries(STATUS)){
+  const o=document.createElement("option");o.value=k;o.textContent=`Status: ${v.name}`;document.getElementById("view").appendChild(o);
+}
+// paper select
+const psel=document.getElementById("paper");
+[...papers].sort((a,b)=>a.year-b.year).forEach(p=>{const o=document.createElement("option");o.value=p.key;o.textContent=`${p.year} · ${p.short||p.title}`;psel.appendChild(o);document.getElementById("spaper").appendChild(o.cloneNode(true))});
+
+// ---- the round map: years from the centre outwards, branches around it
+const R=460, FULL=[-500,-500,1000,1000], NS="http://www.w3.org/2000/svg";
+const svg=document.getElementById("rmap"), panel=document.getElementById("panel");
+const make=(tag,attrs,parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent.append(e);return e};
+const colour=c=>`var(--c-${c.category})`;
+const yearOf=c=>Math.min(...c.papers.map(k=>paperBy[k].year));
+// connections, in both directions
+const joined=Object.fromEntries(claims.map(c=>[c.id,[]]));
+for(const c of claims) for(const r of c.related||[]) if(byId[r]&&r!==c.id){
+  if(!joined[c.id].includes(r)) joined[c.id].push(r);
+  if(!joined[r].includes(c.id)) joined[r].push(c.id);
+}
+const small=svg.clientWidth<480?1.6:svg.clientWidth<700?1.2:1;   // dots stay visible when the map is drawn small
+const size=c=>small*(3.4+Math.sqrt(joined[c.id].length)*1.25);
+
+const years=claims.map(yearOf), Y0=Math.min(...years), Y1=Math.max(...years), INNER=.1;
+const rim=y=>INNER+(1-INNER)*(y-Y0+1)/(Y1-Y0+1);               // outer edge of a year's band
+const GAP=.06, sectors=[];
+{ let t=0; const room=2*Math.PI-GAP*Object.keys(CATS).length;
+  const weight=k=>Math.max(claims.filter(c=>c.category===k).length,9), all=Object.keys(CATS).reduce((a,k)=>a+weight(k),0);
+  for(const k of Object.keys(CATS)){const w=room*weight(k)/all; sectors.push([k,t,t+w]); t+=w+GAP} }
+// Each dot stays in its branch's sector and its year's band; dots that touch push each other apart.
+const pos={};
+for(const [k,a,b] of sectors){
+  const mine=claims.filter(c=>c.category===k), byYear={};
+  mine.forEach(c=>(byYear[yearOf(c)]??=[]).push(c));
+  for(const y in byYear) byYear[y].forEach((c,i,l)=>{
+    const lo=y==Y0?.03:rim(y-1), hi=rim(+y);
+    pos[c.id]={t:a+(b-a)*(i+.5)/l.length, r:R*(lo+(hi-lo)*(l.length>1?[.3,.7][i%2]:.5)), a, b, lo:R*lo+6, hi:R*hi-6};
+  });
+}
+const place=p=>{p.x=p.r*Math.sin(p.t);p.y=-p.r*Math.cos(p.t)};
+Object.values(pos).forEach(place);
+for(let step=0;step<300;step++) for(let i=0;i<claims.length;i++) for(let j=i+1;j<claims.length;j++){
+  const p=pos[claims[i].id], q=pos[claims[j].id], dx=q.x-p.x, dy=q.y-p.y, d=Math.hypot(dx,dy)||.01;
+  const push=(size(claims[i])+size(claims[j])+9-d)/2; if(push<=0) continue;
+  for(const [o,sign] of [[p,-1],[q,1]]){
+    o.x+=sign*push*dx/d; o.y+=sign*push*dy/d;
+    const r=Math.min(o.hi,Math.max(o.lo,Math.hypot(o.x,o.y))), mid=(o.a+o.b)/2, pad=Math.min((o.b-o.a)/2,10/r);
+    let t=Math.atan2(o.x,-o.y); while(t<mid-Math.PI)t+=2*Math.PI; while(t>mid+Math.PI)t-=2*Math.PI;
+    o.r=r; o.t=Math.min(o.b-pad,Math.max(o.a+pad,t)); place(o);
+  }
+}
+
+for(let y=Y0;y<Y1;y+=3){
+  make("circle",{r:rim(y)*R,class:"ring"},svg);
+  make("text",{x:0,y:-rim(y)*R-3,class:"year"},svg).textContent=y;
+}
+make("circle",{r:R,class:"ring"},svg);
+make("text",{x:0,y:-R-3,class:"year"},svg).textContent=Y1;
+const defs=make("defs",{},svg);
+for(const [k,a,b] of sectors){                                  // branch names along the outside; the lower half reads left to right
+  const mid=(a+b)/2, low=Math.cos(mid)<0, rr=R*1.035+(low?13:0), pad=Math.max(0,.3-(b-a)/2), from=a-pad, to=b+pad;
+  const p=t=>`${rr*Math.sin(t)} ${-rr*Math.cos(t)}`, big=to-from>Math.PI?1:0;
+  make("path",{id:"arc-"+k,d:low?`M${p(to)}A${rr} ${rr} 0 ${big} 0 ${p(from)}`:`M${p(from)}A${rr} ${rr} 0 ${big} 1 ${p(to)}`},defs);
+  const text=make("textPath",{href:"#arc-"+k,startOffset:"50%"},make("text",{class:"field",style:`fill:var(--c-${k})`},svg));
+  text.textContent=CATS[k];
+  const span=document.createElement("span"); span.innerHTML=`<i style="background:var(--c-${k})"></i>${esc(CATS[k])}`;
+  document.querySelector(".rmap-fields").append(span);
+}
+const line=(a,b)=>{const p=pos[a],q=pos[b];                      // bend each line a little toward the centre
+  return `M${p.x.toFixed(1)} ${p.y.toFixed(1)}Q${((p.x+q.x)*.45).toFixed(1)} ${((p.y+q.y)*.45).toFixed(1)} ${q.x.toFixed(1)} ${q.y.toFixed(1)}`};
+make("path",{class:"web",d:claims.flatMap(c=>joined[c.id].filter(r=>r>c.id).map(r=>line(c.id,r))).join("")},svg);
+const far=make("path",{class:"far"},svg), near=make("path",{class:"near"},svg);
+const dots={}, ticks={}, rings={};
+for(const c of claims){
+  const p=pos[c.id], s=size(c);
+  dots[c.id]=make("circle",{cx:p.x,cy:p.y,r:s,class:"dot",style:`fill:${colour(c)}`},svg);
+  if(branchOf(c)) rings[c.id]=make("circle",{cx:p.x,cy:p.y,r:s+3*small,class:"ours"},svg);
+  if(FRONTIER.has(c.status)){const r=p.r+s+(branchOf(c)?6.5:3.5)*small; ticks[c.id]=make("circle",{cx:r*Math.sin(p.t),cy:-r*Math.cos(p.t),r:2.4*small,class:"open"},svg)}
+}
+const halo=make("circle",{class:"halo",r:0},svg), nameTag=make("text",{class:"name"},svg);
+function showName(id){                                          // the short name of the dot under the pointer, or of the selected one
+  id=id||current; if(!id){nameTag.textContent="";return}
+  const p=pos[id], left=p.x>view[0]+view[2]*.55, k=view[2]/FULL[2];
+  nameTag.textContent=byId[id].label; nameTag.style.fontSize=`${16*small*k}px`;
+  nameTag.setAttribute("text-anchor",left?"end":"start");
+  nameTag.setAttribute("x",p.x+(left?-1:1)*(size(byId[id])+8)); nameTag.setAttribute("y",p.y+5*k);
+}
+
+let current=null, view=[...FULL];
+/* What a node leads back to: all its connections, then from the earlier ones on to still earlier ones. */
+function trace(id){
+  const seen=new Set([id,...joined[id]]), back=[], done=new Set([id]), queue=joined[id].filter(r=>yearOf(byId[r])<yearOf(byId[id]));
+  while(queue.length){const a=queue.shift(); if(done.has(a)) continue; done.add(a);
+    for(const b of joined[a]) if(yearOf(byId[b])<yearOf(byId[a])){back.push([a,b]);seen.add(b);queue.push(b)}}
+  return [seen,back];
+}
+// Text-only controls should match simple TeX subscripts such as F_1 when searching for F1.
+const plainText = s => s.replace(/\\[()]/g,"").replace(/_(\d+)/g,"$1");
+
+// Deferred MathJax handles the initial page. Later updates replace only one region.
+// Forget its old equations first so navigation does not retain detached math items.
+function setMapContent(element,html){
+  const math=window.MathJax;
+  math?.typesetClear?.([element]);
+  element.innerHTML=html;
+  if(math?.typeset && (html.includes("\\(") || html.includes("\\["))) math.typeset([element]);
+}
+function rows(title,ids){
+  const row=i=>`<li><button type="button" data-id="${i}"><span class="yr">${yearOf(byId[i])}</span><span>${esc(byId[i].title)}</span></button></li>`;
+  return ids.length?`<h3>${title}</h3><ul>${ids.slice(0,5).map(row).join("")}</ul>${ids.length>5?`<details><summary>${ids.length-5} more</summary><ul>${ids.slice(5).map(row).join("")}</ul></details>`:""}`:"";
+}
+function openNode(id,quiet){                                     // quiet: the node shown on arrival does not count as opened
+  const c=byId[id]; if(!c) return; current=id;
+  if(!quiet){seen.add(id); trail=trail.filter(t=>t!==id); trail.push(id); trail=trail.slice(-10); save(); renderTrail()}
+  const [lit,back]=trace(id);
+  for(const k in dots){dots[k].classList.toggle("lit",lit.has(k)); ticks[k]?.classList.toggle("lit",lit.has(k)); rings[k]?.classList.toggle("lit",lit.has(k))}
+  svg.classList.add("traced");
+  near.setAttribute("d",joined[id].map(r=>line(id,r)).join(""));
+  far.setAttribute("d",back.map(l=>line(...l)).join(""));
+  halo.setAttribute("cx",pos[id].x); halo.setAttribute("cy",pos[id].y); halo.setAttribute("r",size(c)+(branchOf(c)?6*small:4)); showName();
+  const src=c.papers.map(k=>paperBy[k]), y=yearOf(c), newest=(a,b)=>yearOf(byId[b])-yearOf(byId[a]);
+  const earlier=joined[id].filter(r=>yearOf(byId[r])<y).sort(newest), later=joined[id].filter(r=>yearOf(byId[r])>=y).sort(newest);
+  const body=`<header><p class="kind"><i style="background:${colour(c)}"></i>${esc(CATS[c.category])}</p>
+   <h2>${esc(c.title)}</h2>
+   <p>${markSvg(c.status)} <b>${STATUS[c.status].name}.</b> ${STATUS[c.status].def}</p>${branchOf(c)?`<p class="ours-key">Uses work from our branch “${esc(branchOf(c))}”.</p>`:""}</header>
+   <div class="pages"><a href="${pageUrl(c)}">Problem page with research directions →</a>
+    <a href="branches/framework/index.html#${c.category}">Study this branch in the mathematical framework →</a>
+    ${c.notes?`<a href="${esc(c.notes)}">In the project notes: ${esc(c.notes_title)} →</a>`:""}
+    </div>
+   ${c.known?`<h3>What is known</h3><p>${esc(c.known)}</p>`:""}
+   ${c.unknown?`<div class="still"><h3>${c.status==="open"?"Still open":"Next question"}</h3><p>${esc(c.unknown)}</p></div>`:""}
+   ${c.evidence?`<h3>Evidence</h3><blockquote>${esc(c.evidence)}</blockquote>`:""}
+   <h3>${src.length>1?"Sources":"Source"}</h3>${src.map(p=>`<p>${esc(p.authors)} (${p.year}). ${p.url?`<a href="${esc(p.url)}"${p.own?"":' target="_blank" rel="noopener"'}>${esc(p.title)}</a>`:esc(p.title)}. ${esc(p.venue||"")}</p>`).join("")}`;
+  setMapContent(panel,`${body}
+   ${rows("Connects to earlier work",earlier)}
+   ${rows(earlier.length?"Connects to work of the same year or later":"Connects to",later)}`);
+  panel.scrollTop=0;
+  panel.querySelectorAll("button[data-id]").forEach(b=>{
+    b.onclick=()=>openNode(b.dataset.id);
+    b.onmouseenter=b.onfocus=()=>showName(b.dataset.id); b.onmouseleave=b.onblur=()=>showName();
+  });
+  applyFilter(true);
+  selectStatus(c,body);
+}
+function renderTrail(){
+  const el=document.getElementById("trail"); el.hidden=!trail.length;
+  setMapContent(el,`<span>My trail:</span>`+trail.filter(t=>byId[t]).map(t=>`<button data-id="${t}">${esc(byId[t].label)}</button>`).join("")+` <button id="clr" style="border-style:dashed">clear</button>`);
+  el.querySelectorAll("button[data-id]").forEach(b=>b.onclick=()=>openNode(b.dataset.id));
+  el.querySelector("#clr").onclick=()=>{trail=[];seen.clear();save();renderTrail();applyFilter();filterStatus()};
+}
+const faded=new Set();
+function applyFilter(keepTrace){                                 // choosing a filter shows its nodes alone; opening one draws the lines again
+  const v=document.getElementById("view").value, pk=psel.value;
+  faded.clear();
+  for(const c of claims) if((v==="frontier"&&!FRONTIER.has(c.status))||(v==="unseen"&&seen.has(c.id)&&c.id!==current)||(v==="ours"&&!branchOf(c))||(STATUS[v]&&c.status!==v)||(pk&&!c.papers.includes(pk))) faded.add(c.id);
+  for(const k in dots){dots[k].classList.toggle("dim",faded.has(k)); ticks[k]?.classList.toggle("dim",faded.has(k)); rings[k]?.classList.toggle("dim",faded.has(k))}
+  const on=v!=="all"||!!pk;
+  if(on&&keepTrace!==true){svg.classList.remove("traced");near.setAttribute("d","");far.setAttribute("d","")}
+  else if(!on&&current&&!svg.classList.contains("traced")) openNode(current,true);
+  document.getElementById("shown").textContent=on?`${claims.length-faded.size} of ${claims.length} shown`:"";
+}
+
+// ---- the status map: branches around the centre, one named mark per node, the mark shows its status
+const smap=document.getElementById("smap"), sheet=document.getElementById("sheet"), SR=420, SFULL=[-690,-690,1380,1380];
+let sview=[...SFULL], smark=null;
+const at=(t,r)=>[r*Math.sin(t),-r*Math.cos(t)], xy=p=>p.map(v=>v.toFixed(1)).join(" ");
+const slinks={}, snodes={}, sang={};
+{
+  const cats=Object.keys(CATS), order=cats.map(k=>claims.filter(c=>c.category===k)), GAPS=1.6;
+  const unit=2*Math.PI/(claims.length+(GAPS-1)*cats.length);
+  const gl=make("g",{},smap); smark=make("path",{class:"rel"},smap); const gn=make("g",{},smap);
+  let t=0; const hubs=[];
+  const curve=(t0,r0,t1,r1)=>`M${xy(at(t0,r0))}C${xy(at(t0,(r0+r1)/2))} ${xy(at(t1,(r0+r1)/2))} ${xy(at(t1,r1))}`;
+  cats.forEach((k,i)=>{
+    order[i].forEach((c,j)=>{sang[c.id]=t; t+=unit*(j===order[i].length-1?GAPS:1)});
+    const mid=(sang[order[i][0].id]+sang[order[i].at(-1).id])/2; hubs.push([k,mid]);
+    const trunk=make("path",{class:"link",d:`M0 0L${xy(at(mid,SR*.42))}`},gl);
+    for(const c of order[i]) slinks[c.id]=[trunk,make("path",{class:"link",d:curve(mid,SR*.42,sang[c.id],SR)},gl)];
+  });
+  for(const c of claims){
+    const a=sang[c.id], left=a>Math.PI, deg=a*180/Math.PI-90;
+    const n=snodes[c.id]=make("g",{class:`leaf ${c.status} ${FRONTIER.has(c.status)?"frontier":""} ${branchOf(c)?"ours":""}`,transform:`translate(${xy(at(a,SR))})`,tabindex:0,role:"button","aria-label":`${plainText(c.title)} (${STATUS[c.status].name})`},gn);
+    n.innerHTML=mark(c.status,5.5);
+    make("text",{dy:".34em",x:left?-12:12,"text-anchor":left?"end":"start",transform:`rotate(${(left?deg+180:deg).toFixed(2)})`},n).textContent=c.label;
+    n.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openStatus(c.id)}});
+  }
+  for(const [k,mid] of hubs){
+    const h=make("g",{class:"hub",transform:`translate(${xy(at(mid,SR*.42))})`},gn);
+    make("circle",{r:6,style:"fill:var(--ink)"},h);
+    make("text",{y:-14,x:0,"text-anchor":"middle"},h).textContent=CATS[k];
+  }
+  const h=make("g",{class:"hub"},gn); make("circle",{r:8,style:"fill:var(--ink)"},h);
+  make("text",{y:30,"text-anchor":"middle"},h).textContent="Agent safety";
+}
+function selectStatus(c,body){                                   // called by openNode, so both maps show the same node
+  for(const k in snodes){snodes[k].classList.toggle("sel",k===c.id); slinks[k].forEach(l=>l.classList.remove("hl"))}
+  slinks[c.id].forEach(l=>l.classList.add("hl"));
+  smark.setAttribute("d",joined[c.id].map(r=>{const p=at(sang[c.id],SR),q=at(sang[r],SR);return `M${xy(p)}Q${xy([(p[0]+q[0])*.15,(p[1]+q[1])*.15])} ${xy(q)}`}).join(""));
+  const rel=joined[c.id];
+  setMapContent(sheet,`<button type="button" class="close" aria-label="Close">×</button>${body}
+   ${rel.length?`<h3>Connects to</h3><div class="chips">${rel.map(r=>`<button type="button" class="chip" data-id="${r}">${markSvg(byId[r].status,4)} ${esc(byId[r].label)}</button>`).join("")}</div>`:""}`);
+  sheet.scrollTop=0;
+  sheet.querySelector(".close").onclick=()=>{sheet.hidden=true; snodes[current].focus({preventScroll:true})};
+  sheet.querySelectorAll(".chip").forEach(b=>b.onclick=()=>openStatus(b.dataset.id));
+  filterStatus();
+}
+function openStatus(id){sheet.hidden=false; openNode(id)}
+function filterStatus(){
+  const words=document.getElementById("sq").value.toLowerCase().split(/\s+/).filter(Boolean), v=document.getElementById("sview").value, pk=document.getElementById("spaper").value;
+  for(const c of claims){
+    const t=plainText(`${c.title} ${c.label} ${c.known} ${c.unknown}`).toLowerCase();
+    snodes[c.id].classList.toggle("dim",hidden.has(c.status)||(v==="frontier"&&!FRONTIER.has(c.status))||(v==="unseen"&&seen.has(c.id)&&c.id!==current)||(v==="ours"&&!branchOf(c))||(!!pk&&!c.papers.includes(pk))||!words.every(w=>t.includes(w)));
+  }
+}
+for(const id of ["sq","sview","spaper"]) document.getElementById(id).addEventListener("input",filterStatus);
+const sshow=()=>{smap.setAttribute("viewBox",sview.join(" "));smap.classList.toggle("zoomed",sview[2]<SFULL[2])};
+function szoom(by,x=sview[0]+sview[2]/2,y=sview[1]+sview[3]/2){
+  const w=Math.min(SFULL[2],Math.max(300,sview[2]*by)), k=w/sview[2];
+  sview=w===SFULL[2]?[...SFULL]:[x-(x-sview[0])*k,y-(y-sview[1])*k,w,w]; sshow();
+}
+sshow();
+document.getElementById("szin").onclick=()=>szoom(.7);
+document.getElementById("szout").onclick=()=>szoom(1.43);
+document.getElementById("sfit").onclick=()=>{sview=[...SFULL];sshow()};
+smap.addEventListener("wheel",e=>{if(!e.ctrlKey)return;e.preventDefault();const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(smap.getScreenCTM().inverse());szoom(e.deltaY>0?1.2:.83,p.x,p.y)},{passive:false});
+{ let from=null, dragged=false;
+  smap.addEventListener("pointerdown",e=>{from=[e.clientX,e.clientY,...sview];dragged=false});
+  smap.addEventListener("pointermove",e=>{
+    if(!from) return; const dx=e.clientX-from[0], dy=e.clientY-from[1];
+    if(Math.hypot(dx,dy)>5) dragged=true;
+    if(dragged&&sview[2]<SFULL[2]){const k=1/smap.getScreenCTM().a;sview[0]=from[2]-dx*k;sview[1]=from[3]-dy*k;sshow()}
+  });
+  for(const type of ["pointerup","pointercancel","pointerleave"]) smap.addEventListener(type,()=>{from=null});
+  smap.addEventListener("click",e=>{if(dragged){e.preventDefault();return} const id=Object.keys(snodes).find(k=>snodes[k].contains(e.target)); if(id) openStatus(id)});
+}
+
+document.getElementById("view").addEventListener("change",()=>applyFilter());
+psel.addEventListener("change",()=>applyFilter());
+
+const find=document.getElementById("q"), hits=document.getElementById("hits");
+find.addEventListener("input",()=>{
+  const words=find.value.toLowerCase().split(/\s+/).filter(Boolean);
+  const text=c=>plainText(`${c.title} ${c.label} ${c.known} ${c.unknown} ${c.papers.map(k=>paperBy[k].authors+" "+paperBy[k].title+" "+paperBy[k].venue).join(" ")}`).toLowerCase();
+  const inName=c=>words.every(w=>plainText(`${c.title} ${c.label}`).toLowerCase().includes(w));
+  const found=words.length?claims.filter(c=>{const t=text(c);return words.every(w=>t.includes(w))}).sort((a,b)=>inName(b)-inName(a)):[];
+  setMapContent(hits,found.slice(0,8).map(c=>`<li><button type="button" data-id="${c.id}">${esc(c.title)} (${yearOf(c)})</button></li>`).join("")
+    +(found.length>8?`<li class="hint">${found.length-8} more. Add a word to narrow the search.</li>`:"")+(words.length&&!found.length?`<li class="hint">Nothing on the map matches.</li>`:""));
+  hits.hidden=!words.length;
+  hits.querySelectorAll("button").forEach(b=>b.onclick=()=>{hits.hidden=true;find.value="";openNode(b.dataset.id)});
+});
+
+/* Selecting takes the nearest dot, so that small dots are easy to hit. Dragging moves a zoomed map. */
+const point=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+function nearest(e){
+  const p=point(e); let best=null, least=16/svg.getScreenCTM().a;
+  for(const c of claims){if(faded.has(c.id)) continue; const d=Math.hypot(pos[c.id].x-p.x,pos[c.id].y-p.y)-size(c)*.5; if(d<least){least=d;best=c.id}}
+  return best;
+}
+const show=()=>{svg.setAttribute("viewBox",view.join(" "));svg.classList.toggle("zoomed",view[2]<FULL[2]);showName()};
+function zoom(by,x=view[0]+view[2]/2,y=view[1]+view[3]/2){
+  const w=Math.min(FULL[2],Math.max(200,view[2]*by)), k=w/view[2];
+  view=w===FULL[2]?[...FULL]:[x-(x-view[0])*k,y-(y-view[1])*k,w,w]; show();
+}
+let drag=null, moved=false;
+svg.addEventListener("pointerdown",e=>{drag=[e.clientX,e.clientY,...view];moved=false});
+svg.addEventListener("pointermove",e=>{
+  if(!drag){const i=nearest(e);svg.style.cursor=i?"pointer":"";showName(i);return}
+  const dx=e.clientX-drag[0], dy=e.clientY-drag[1];
+  if(Math.hypot(dx,dy)>5) moved=true;
+  if(moved&&view[2]<FULL[2]){const k=1/svg.getScreenCTM().a;view[0]=drag[2]-dx*k;view[1]=drag[3]-dy*k;show()}
+});
+for(const type of ["pointerup","pointercancel","pointerleave"]) svg.addEventListener(type,()=>{drag=null});
+svg.addEventListener("pointerleave",()=>showName());
+svg.addEventListener("click",e=>{if(moved){e.preventDefault();return} const i=nearest(e); if(i){e.preventDefault();openNode(i)}});
+svg.addEventListener("wheel",e=>{if(!e.ctrlKey)return;e.preventDefault();const p=point(e);zoom(e.deltaY>0?1.2:.83,p.x,p.y)},{passive:false});
+document.getElementById("zin").onclick=()=>zoom(.62,...(current&&view[2]===FULL[2]?[pos[current].x,pos[current].y]:[]));
+document.getElementById("zout").onclick=()=>zoom(1.6);
+document.getElementById("fit").onclick=()=>{view=[...FULL];show()};
+
+// index
+const cols=document.getElementById("cols");
+for(const [k,name] of Object.entries(CATS)){
+  const list=claims.filter(c=>c.category===k); if(!list.length) continue;
+  const div=document.createElement("div");
+  div.innerHTML=`<h4>${name} · ${list.length}</h4><ul>${list.map(c=>`<li><button data-id="${c.id}">${markSvg(c.status,4)}<span>${esc(c.title)}</span></button></li>`).join("")}</ul>`;
+  cols.appendChild(div);
+}
+cols.querySelectorAll("button[data-id]").forEach(b=>b.onclick=()=>{openStatus(b.dataset.id);document.getElementById("stage").scrollIntoView({behavior:"smooth",block:"center"})});
+// timeline
+const tl=document.getElementById("timeline");
+papers.filter(p=>!p.own).sort((a,b)=>a.year-b.year).forEach(p=>{
+  const n=claims.filter(c=>(c.papers||[]).includes(p.key)).length;
+  const li=document.createElement("li");
+  li.innerHTML=`<div class="yr">${p.year}</div><div style="min-width:0"><div class="t">${esc(p.title)}</div><div class="a">${esc(p.authors)} · ${esc(p.venue||"")}</div><p>${esc(p.summary)}</p>
+   <div class="acts"><button class="chip" data-p="${p.key}">Show ${n} ${n===1?"node":"nodes"} on the map</button>${p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener">Source</a>`:""}</div></div>`;
+  tl.appendChild(li);
+});
+tl.querySelectorAll("button[data-p]").forEach(b=>b.onclick=()=>{psel.value=b.dataset.p;applyFilter();document.querySelector(".rmap").scrollIntoView({behavior:"smooth"})});
+renderTrail(); applyFilter();
+{ // open the node named in the address, else a recent one with many connections, so that the page shows at once what selecting does
+  const q=new URLSearchParams(location.search).get("node");
+  if(q&&byId[q]) openNode(q);
+  else openNode([...claims].sort((a,b)=>yearOf(b)-yearOf(a)||joined[b.id].length-joined[a.id].length)[0].id,true);
+}
+</script>
 </body>
 </html>

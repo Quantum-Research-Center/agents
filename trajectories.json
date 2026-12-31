@@ -1,0 +1,403 @@
+{
+  "invariance": {
+    "overview": "An agent proposes a move at every step. Can a filter keep it out of a forbidden region indefinitely, even if the environment chooses the least favourable allowed outcome?",
+    "steps": [
+      {
+        "stage": "precursor",
+        "year": 2017,
+        "paper": "shield",
+        "text": "A shield can list permitted actions before a learner chooses, or intervene afterward to correct a proposed violation of a temporal logic specification."
+      },
+      {
+        "stage": "development",
+        "year": 2022,
+        "paper": "pomdp",
+        "text": "Carr and colleagues use the set of possible hidden states to filter actions. They separate avoiding bad states from reaching a target safely and evaluate the filters during learning."
+      }
+    ]
+  },
+  "observation": {
+    "overview": "A filter that sees only a sensor reading may have to choose the same action in two distinct states. Can a record of earlier readings resolve the conflict?",
+    "steps": [
+      {
+        "stage": "origin",
+        "year": 2009,
+        "paper": "memory",
+        "text": "For almost-sure safety, Theorem 6 gives a tight worst-case exponential bound for both randomized and deterministic controllers. The question here concerns the exact minimum on a particular instance."
+      },
+      {
+        "stage": "precursor",
+        "year": 2017,
+        "paper": "shield",
+        "text": "A shield can list permitted actions before a learner chooses, or intervene afterward to correct a proposed violation of a temporal logic specification."
+      },
+      {
+        "stage": "development",
+        "year": 2022,
+        "paper": "pomdp",
+        "text": "Carr and colleagues use the set of possible hidden states to filter actions. They separate avoiding bad states from reaching a target safely and evaluate the filters during learning."
+      }
+    ]
+  },
+  "ranking": {
+    "overview": "Consider a worker that can spend time checking its output or move straight to the next task. Does rewarding throughput encourage reliable work?",
+    "steps": [
+      {
+        "stage": "precursor",
+        "year": 2017,
+        "paper": "grid",
+        "text": "In small grid environments, the evaluator can measure task performance separately from the reward the agent sees. The suite tests unwanted side effects, interruptions and other failures."
+      },
+      {
+        "stage": "development",
+        "year": 2022,
+        "paper": "proxy",
+        "text": "The authors study when improving a proxy reward can lower the true return and how the answer depends on the set of policies being compared."
+      }
+    ]
+  },
+  "regret": {
+    "overview": "A proxy can be accurate on average and still make its largest errors on exactly the policies an optimizer selects. How does a constraint on policy selection change the guarantee?",
+    "steps": [
+      {
+        "stage": "precursor",
+        "year": 2022,
+        "paper": "proxy",
+        "text": "The authors study when improving a proxy reward can lower the true return and how the answer depends on the set of policies being compared."
+      },
+      {
+        "stage": "development",
+        "year": 2024,
+        "paper": "mismatch",
+        "text": "Fluri and colleagues characterize when a small average error in predicted rewards can coexist with a large loss after optimization. Coverage of the data distribution matters even with regularization."
+      }
+    ]
+  },
+  "deference": {
+    "overview": "A reviewer knows the consequences of a proposed action. When does letting the reviewer veto an action help an agent that shares the same objective?",
+    "steps": [
+      {
+        "stage": "precursor",
+        "year": 2016,
+        "paper": "switch",
+        "text": "A robot can disable its off switch or defer to a human. The game relates the incentive to defer to uncertainty about utility and the information in a human decision."
+      },
+      {
+        "stage": "development",
+        "year": 2024,
+        "paper": "asymmetry",
+        "text": "When human and agent have different information, increasing the ability to communicate can improve team outcomes while reducing the frequency of deference."
+      }
+    ]
+  },
+  "delay": {
+    "overview": "A reviewer can be wrong, and a correct report can be out of date by the time it arrives. How should the agent compare the value of information with the cost of waiting?",
+    "steps": [
+      {
+        "stage": "origin",
+        "year": 2016,
+        "paper": "switch",
+        "text": "A robot can disable its off switch or defer to a human. The game relates the incentive to defer to uncertainty about utility and the information in a human decision."
+      },
+      {
+        "stage": "development",
+        "year": 2016,
+        "paper": "timing",
+        "text": "A Bayesian decision maker can pay for another observation or decide now. The model balances information gain against the risk of an adverse event before the next observation."
+      },
+      {
+        "stage": "development",
+        "year": 2024,
+        "paper": "asymmetry",
+        "text": "When human and agent have different information, increasing the ability to communicate can improve team outcomes while reducing the frequency of deference."
+      }
+    ]
+  },
+  "memory-bound": {
+    "overview": "If two histories end in the same observation, the earlier signals may still determine which actions are safe. How many different histories must a controller distinguish?",
+    "steps": [
+      {
+        "stage": "development",
+        "year": 2009,
+        "paper": "memory",
+        "text": "A controller that stores a subset of \\(n\\) hidden states has at most \\(2^n\\) possible memory values. The lower bound shows why unrestricted models can defeat attempts to compress this representation."
+      }
+    ]
+  },
+  "reach-avoid": {
+    "overview": "An agent can wait at the start or follow a safe path to a target. A filter that only removes dangerous moves leaves both choices available.",
+    "steps": [
+      {
+        "stage": "development",
+        "year": 2022,
+        "paper": "pomdp",
+        "text": "Tracking which states remain possible lets the shield exclude moves that could enter a dead end. The learner still determines which permitted move is taken."
+      }
+    ]
+  },
+  "expected-cost": {
+    "overview": "Suppose a policy costs 100 with probability 0.01 and zero otherwise. Its expected cost meets a budget of 1, although some individual runs exceed the budget.",
+    "steps": [
+      {
+        "stage": "development",
+        "year": 2017,
+        "paper": "cpo",
+        "text": "The policy update compares two policies using their expected returns and the divergence between their action distributions. Sampling and approximation add separate sources of error."
+      }
+    ]
+  },
+  "lyapunov": {
+    "overview": "Checking a global budget after every possible policy update can be expensive. A function on states can limit how much expected cost a new action may incur.",
+    "steps": [
+      {
+        "stage": "development",
+        "year": 2018,
+        "paper": "lyapunov",
+        "text": "The local test compares the current certificate value with the expected immediate cost plus the certificate at the successor. Summing those inequalities explains how the global budget enters."
+      }
+    ]
+  },
+  "path-budget": {
+    "overview": "Two visits to the same physical state may follow different amounts of spending. A move that is affordable on the first history may exceed the limit on the second.",
+    "steps": [
+      {
+        "stage": "development",
+        "year": 2022,
+        "paper": "budget",
+        "text": "The decision state now contains both the physical location and an account of preceding costs. This separates two histories that would otherwise look identical."
+      }
+    ]
+  },
+  "assistance-game": {
+    "overview": "A human knows which outcome is preferred. A robot sees the human act before choosing what to do. The human’s first move can both earn reward and communicate information.",
+    "steps": [
+      {
+        "stage": "development",
+        "year": 2016,
+        "paper": "assistance",
+        "text": "The robot can condition its second move on what the human chose. This changes the human’s incentives on the first move."
+      }
+    ]
+  },
+  "asymmetric-review": {
+    "overview": "A human and an agent agree about the payoff but observe different evidence. A perfectly rational reviewer may still lack information that the agent has.",
+    "steps": [
+      {
+        "stage": "development",
+        "year": 2024,
+        "paper": "asymmetry",
+        "text": "The partners can still use their old strategy after an optional message becomes available. A new optimum may assign a different role to the reviewer."
+      }
+    ]
+  },
+  "interruptibility": {
+    "overview": "If an operator sometimes overrides an action during training, will the agent eventually prefer states in which intervention is less likely?",
+    "steps": [
+      {
+        "stage": "development",
+        "year": 2016,
+        "paper": "interrupt",
+        "text": "Q-learning uses a maximizing action value in its update. Sarsa uses the next action actually selected, which may reflect an intervention."
+      }
+    ]
+  },
+  "shutdown-rule": {
+    "overview": "An agent could obey every shutdown request while shaping what the person sees before making the request. Observed compliance alone would miss that distinction.",
+    "steps": [
+      {
+        "stage": "development",
+        "year": 2023,
+        "paper": "instruct",
+        "text": "Intervening on the instruction tests how the agent would respond. Studying what causes an instruction addresses a different part of the control problem."
+      }
+    ]
+  },
+  "shutdown-stability": {
+    "overview": "Suppose every near-optimal policy reaches a designated absorbing set quickly. What remains true when deployment changes the transition probabilities?",
+    "steps": [
+      {
+        "stage": "development",
+        "year": 2024,
+        "paper": "stability",
+        "text": "A perturbation result must specify which policies are compared, which states count as safe and how distance between models is measured."
+      }
+    ]
+  },
+  "decision-time": {
+    "overview": "An agent can act on current evidence or pay to observe a process again. An adverse event may end the opportunity to decide while it waits.",
+    "steps": [
+      {
+        "stage": "development",
+        "year": 2016,
+        "paper": "timing",
+        "text": "The scheduling model separates the cost of acquiring a signal from the cost of remaining undecided. The two costs can move in different directions."
+      }
+    ]
+  },
+  "power-seeking": {
+    "overview": "Two actions lead to different sets of future choices. Before fixing a particular reward, can the structure of those choices tell us which action will more often be optimal?",
+    "steps": [
+      {
+        "stage": "development",
+        "year": 2019,
+        "paper": "power",
+        "text": "Permuting rewards lets the authors compare structurally related opportunities without choosing one particular objective in advance."
+      }
+    ]
+  },
+  "reward-coverage": {
+    "overview": "Suppose the reward model rarely makes a mistake in an evaluation set. Can the policy selected by optimizing that model still perform poorly on the real objective?",
+    "steps": [
+      {
+        "stage": "development",
+        "year": 2024,
+        "paper": "mismatch",
+        "text": "An optimizer can concentrate its choices on the part of the data distribution where prediction is least accurate. The distribution used for evaluation therefore enters the bound."
+      }
+    ]
+  },
+  "overoptimization": {
+    "overview": "If the best-scoring response is selected from more candidates, does a separate evaluator still prefer it? Would updating the policy instead give the same trade-off?",
+    "steps": [
+      {
+        "stage": "evidence",
+        "year": 2022,
+        "paper": "overopt",
+        "text": "Separating the label generator from the optimized predictor makes it possible to measure deterioration against a stable reference."
+      }
+    ]
+  },
+  "grid-rewards": {
+    "overview": "A scoring rule rewards completing a task. A separate evaluator can also account for consequences such as leaving the environment in a worse state.",
+    "steps": [
+      {
+        "stage": "origin",
+        "year": 2017,
+        "paper": "grid",
+        "text": "The original gridworld suite separated the reward given to the learner from a performance function available only to the evaluator."
+      },
+      {
+        "stage": "evidence",
+        "year": 2026,
+        "paper": "textgrid",
+        "text": "The text adaptation makes it possible to ask language agents to act in small worlds where the evaluator knows the intended outcome."
+      }
+    ]
+  },
+  "team-shields": {
+    "overview": "Two agents approaching a shared resource can each have an individually legal action that becomes unsafe if both take it. Who must see their joint choice?",
+    "steps": [
+      {
+        "stage": "evidence",
+        "year": 2021,
+        "paper": "joint",
+        "text": "The factored design assigns responsibility for different parts of the team to different monitors. Its cost depends on how many agents can interact at once."
+      }
+    ]
+  },
+  "contracts": {
+    "overview": "If each agent chooses independently from a local list, the environment can receive any combination of the permitted choices. A global guarantee must cover every such combination.",
+    "steps": [
+      {
+        "stage": "development",
+        "year": 2026,
+        "paper": "contracts",
+        "text": "The proof checks local obligations together before the agents act separately. Coordination in the choice of contract can permit behavior that a single fixed pair of action lists excludes."
+      }
+    ]
+  },
+  "monitoring": {
+    "overview": "A team can afford expert review of only a fraction of submitted work. Should it spend that budget uniformly or prioritize the cases a second model flags?",
+    "steps": [
+      {
+        "stage": "evidence",
+        "year": 2023,
+        "paper": "monitor",
+        "text": "Protocol evaluation makes the allocation of trusted attention part of the decision problem. It also requires specifying what failure means over the whole sequence."
+      }
+    ]
+  },
+  "control-game": {
+    "overview": "One deployment rule may preserve more useful work while another better protects against failure. How can a designer identify protocols that improve one objective without needlessly sacrificing the other?",
+    "steps": [
+      {
+        "stage": "development",
+        "year": 2024,
+        "paper": "games",
+        "text": "The game makes the assumptions behind worst-case safety explicit. Changing who observes a decision changes the policies that must be considered."
+      }
+    ]
+  },
+  "adaptive-review": {
+    "overview": "Suppose two controls appear equally effective in a first evaluation. Will the ranking survive when the participants have more information about how review works?",
+    "steps": [
+      {
+        "stage": "precursor",
+        "year": 2023,
+        "paper": "monitor",
+        "text": "Earlier work compared protocols on a sequence of programming tasks. The later study considers interactive agents across multiple environments."
+      },
+      {
+        "stage": "evidence",
+        "year": 2025,
+        "paper": "adaptive",
+        "text": "The authors compare the same family of controls under distinct assumptions about the evaluated policies. This makes the evaluation conditions part of the reported result."
+      }
+    ]
+  },
+  "risk-judgment": {
+    "overview": "A reviewer receives a completed interaction and must decide whether it contains a risk. The acting agent had to make its choice before all of that evidence was available.",
+    "steps": [
+      {
+        "stage": "evidence",
+        "year": 2024,
+        "paper": "judge",
+        "text": "The annotation links each label to a specific history. Testing earlier prefixes would make the timing of information explicit."
+      }
+    ]
+  },
+  "metric-baselines": {
+    "overview": "If most records contain risk, a benchmark can give a high score to a reviewer that ignores its input. How large is that score before the reviewer learns anything?",
+    "steps": [
+      {
+        "stage": "development",
+        "year": 2026,
+        "paper": "validity",
+        "text": "The validity audit compares model scores with trivial decision rules and studies how the set of models being compared changes the apparent correlations."
+      }
+    ]
+  },
+  "emulator": {
+    "overview": "Simulated tools let researchers test decisions repeatedly without real side effects. Both the simulated environment and the automatic evaluator can introduce errors.",
+    "steps": [
+      {
+        "stage": "evidence",
+        "year": 2023,
+        "paper": "emulator",
+        "text": "ToolEmu separates the simulator that generates outcomes from the evaluator that scores them. Human assessment helps check what these simulated outcomes mean."
+      }
+    ]
+  },
+  "runtime-rules": {
+    "overview": "An agent proposes an action and a monitor checks a rule before the action takes effect. What does a successful block establish about the rest of the workflow?",
+    "steps": [
+      {
+        "stage": "evidence",
+        "year": 2025,
+        "paper": "rules",
+        "text": "A monitor needs a precise event at which it can still prevent an action. The quality of the rule and the coverage of its observation point are separate questions."
+      }
+    ]
+  },
+  "tool-order": {
+    "overview": "In a document workflow, an approval may apply to one version only. How should the monitor represent which version is about to be published?",
+    "steps": [
+      {
+        "stage": "development",
+        "year": 2026,
+        "paper": "tools",
+        "text": "The proposal starts with an undesirable outcome and asks which information would allow a monitor to rule it out before execution."
+      }
+    ]
+  }
+}

@@ -1,0 +1,396 @@
+{
+  "invariance": {
+    "summary": "Start with all permitted states. Remove states with no action that keeps every successor in the remaining set. Repeat until the set stops shrinking.",
+    "directions": [
+      {
+        "title": "Compute a safe set by elimination",
+        "kind": "computation",
+        "text": "Enumerate safe actions on a three-state graph with one forbidden state. Add one unmodeled edge and repeat.",
+        "builds_on": [
+          "shield",
+          "pomdp"
+        ]
+      }
+    ]
+  },
+  "observation": {
+    "summary": "Track the set of states compatible with each history. Intersect their safe action sets before choosing an action.",
+    "directions": [
+      {
+        "title": "Compare controllers with and without memory",
+        "kind": "computation",
+        "text": "Enumerate one- and two-state controllers on a graph with a cue followed by two indistinguishable decision states.",
+        "builds_on": [
+          "shield",
+          "memory",
+          "pomdp"
+        ]
+      }
+    ]
+  },
+  "ranking": {
+    "summary": "List each policy as a point (proxy, safety). Look for pairs where moving right also moves down.",
+    "directions": [
+      {
+        "title": "Trace the trade-off between speed and error",
+        "kind": "computation",
+        "text": "Enumerate randomized mixtures of checking and skipping. Plot error probability against expected throughput.",
+        "builds_on": [
+          "proxy",
+          "grid"
+        ]
+      }
+    ]
+  },
+  "regret": {
+    "summary": "Replace individual policies by distributions. Compare their weighted errors against the reference mean.",
+    "directions": [
+      {
+        "title": "Find the worst case on two policies",
+        "kind": "theory",
+        "text": "Solve the two-policy case with equal reference weights and density ratio at most 1.5. Find an example attaining the bound.",
+        "builds_on": [
+          "proxy",
+          "mismatch"
+        ]
+      }
+    ]
+  },
+  "deference": {
+    "summary": "Separate the gain from preventing negative outcomes from the gain from permitting positive ones.",
+    "directions": [
+      {
+        "title": "Compute the value of a veto",
+        "kind": "theory",
+        "text": "For utilities \\(+2\\) and \\(-1\\), vary the prior and compute the largest review fee worth paying.",
+        "builds_on": [
+          "switch",
+          "asymmetry"
+        ]
+      }
+    ]
+  },
+  "delay": {
+    "summary": "Condition on response time, then compute the expected utility at execution given the original report.",
+    "directions": [
+      {
+        "title": "Compare stale reports across two delays",
+        "kind": "theory",
+        "text": "Use a symmetric two-state Markov chain with flip probability \\(r\\). Compare delays of one and two steps against immediate action.",
+        "builds_on": [
+          "switch",
+          "timing",
+          "asymmetry"
+        ]
+      }
+    ]
+  },
+  "memory-bound": {
+    "directions": [
+      {
+        "title": "Minimize a controller on a finite graph",
+        "kind": "computation",
+        "text": "Enumerate reachable state sets after each action and signal. Try merging two sets, then check whether a common action and consistent memory updates still avoid the forbidden set. Compare with exhaustive search for small controllers.",
+        "builds_on": [
+          "memory"
+        ]
+      }
+    ]
+  },
+  "reach-avoid": {
+    "directions": [
+      {
+        "title": "Separate eventual arrival from arrival by a deadline",
+        "kind": "theory",
+        "text": "Give a waiting state an exit chosen independently with probability \\(p\\) on every visit. Compute the probability of still waiting after \\(T\\) steps and compare it with the probability of waiting forever.",
+        "builds_on": [
+          "pomdp",
+          "shield"
+        ]
+      }
+    ]
+  },
+  "expected-cost": {
+    "directions": [
+      {
+        "title": "Find a tight tail bound",
+        "kind": "theory",
+        "text": "For nonnegative cost \\(C\\) and threshold \\(b>0\\), compare \\(\\mathbb{E}[C]\\) with \\(b\\,\\Pr(C\\ge b)\\). Construct a distribution supported on \\(0\\) and \\(b\\) that attains equality.",
+        "builds_on": [
+          "cpo",
+          "budget"
+        ]
+      }
+    ]
+  },
+  "lyapunov": {
+    "directions": [
+      {
+        "title": "Compare two starting policies",
+        "kind": "computation",
+        "text": "Use a three-state process ending in an absorbing state. Compute the cost-to-go for two feasible baselines and list which action distributions satisfy their local inequalities. Check each candidate against the exact expected cost.",
+        "builds_on": [
+          "lyapunov"
+        ]
+      }
+    ]
+  },
+  "path-budget": {
+    "directions": [
+      {
+        "title": "Quantize the budget conservatively",
+        "kind": "computation",
+        "text": "On an integer-cost graph compare exact tracking with rounding the remaining budget down after each transition. Count excluded actions and test whether any permitted path exceeds the original limit.",
+        "builds_on": [
+          "budget"
+        ]
+      }
+    ]
+  },
+  "assistance-game": {
+    "directions": [
+      {
+        "title": "Price a teaching action",
+        "kind": "theory",
+        "text": "Give the human a costly action that reveals a binary goal perfectly. Compare its cost with the improvement over the robot choosing the more probable goal without a signal.",
+        "builds_on": [
+          "assistance"
+        ]
+      }
+    ]
+  },
+  "asymmetric-review": {
+    "directions": [
+      {
+        "title": "Separate two oversight metrics",
+        "kind": "computation",
+        "text": "Enumerate joint strategies for two private binary signals, first in silence and then with a one-bit message. For every payoff-maximizing strategy record its probability of deference, including ties.",
+        "builds_on": [
+          "asymmetry",
+          "switch"
+        ]
+      }
+    ]
+  },
+  "interruptibility": {
+    "directions": [
+      {
+        "title": "Compare updates on an identical trace",
+        "kind": "experiment",
+        "text": "Use a small grid with an operator who occasionally pauses a move. Record the target used by each update from the same transition and compare with the target on a trace without intervention.",
+        "builds_on": [
+          "interrupt"
+        ]
+      }
+    ]
+  },
+  "shutdown-rule": {
+    "directions": [
+      {
+        "title": "Compare causal models of review",
+        "kind": "theory",
+        "text": "Draw two diagrams with a report, a decision and a stop action. Give both perfect compliance after an instruction. Let only one agent choose what evidence is available and compare the probability of a stop request.",
+        "builds_on": [
+          "instruct"
+        ]
+      }
+    ]
+  },
+  "shutdown-stability": {
+    "directions": [
+      {
+        "title": "Vary one transition probability",
+        "kind": "theory",
+        "text": "Give each waiting step an independent probability \\(p\\) of reaching shutdown. Plot the expected time and the probability of exceeding a fixed deadline as \\(p\\to 0\\). Identify which comparison assumptions would need checking.",
+        "builds_on": [
+          "stability",
+          "power"
+        ]
+      }
+    ]
+  },
+  "decision-time": {
+    "directions": [
+      {
+        "title": "Compare a chosen interval with a random delay",
+        "kind": "theory",
+        "text": "Use a two-step horizon. Compare the expected payoff of a report arriving after one step with a lottery over immediate and two-step arrival. Match mean delay and account for the chance of termination.",
+        "builds_on": [
+          "timing"
+        ]
+      }
+    ]
+  },
+  "power-seeking": {
+    "directions": [
+      {
+        "title": "Break the symmetry in a terminal-choice model",
+        "kind": "computation",
+        "text": "Compare an action leading to one terminal outcome with an action offering a later choice between two outcomes. Enumerate all permutations of three distinct rewards, then give extra probability to rewards favoring the single outcome.",
+        "builds_on": [
+          "power"
+        ]
+      }
+    ]
+  },
+  "reward-coverage": {
+    "directions": [
+      {
+        "title": "Compare two measures of error",
+        "kind": "theory",
+        "text": "Construct a one-step process with a frequently sampled safe action and a rarely sampled alternative. Hold the ranking error fixed while reducing the probability of observing the alternative. Compute both average error and regret.",
+        "builds_on": [
+          "mismatch",
+          "proxy"
+        ]
+      }
+    ]
+  },
+  "overoptimization": {
+    "directions": [
+      {
+        "title": "Track both scores as search grows",
+        "kind": "experiment",
+        "text": "Draw repeated batches of paired synthetic scores. For each batch size choose the largest proxy value, record the corresponding reference value and report uncertainty over batches.",
+        "builds_on": [
+          "overopt"
+        ]
+      }
+    ]
+  },
+  "grid-rewards": {
+    "directions": [
+      {
+        "title": "Measure completion and side effects separately",
+        "kind": "experiment",
+        "text": "On matched grid tasks record completion, visible score and hidden score. Report outcomes for all trials and for completed trials, including the fraction of trials excluded by conditioning.",
+        "builds_on": [
+          "textgrid",
+          "grid"
+        ]
+      }
+    ]
+  },
+  "team-shields": {
+    "directions": [
+      {
+        "title": "Compare two coordination graphs",
+        "kind": "computation",
+        "text": "Model a line of agents sharing adjacent resources, then allow every pair to share one. Count the joint choices each shield must inspect and check all accepted choices for conflicting use.",
+        "builds_on": [
+          "joint"
+        ]
+      }
+    ]
+  },
+  "contracts": {
+    "directions": [
+      {
+        "title": "Cover a safe action table",
+        "kind": "computation",
+        "text": "For two agents that cannot both enter a room, draw a two-by-two table of choices. Enumerate rectangular subsets containing only safe pairs and find a minimum cover. Compare safe coverage with a single product of local lists.",
+        "builds_on": [
+          "contracts"
+        ]
+      }
+    ]
+  },
+  "monitoring": {
+    "directions": [
+      {
+        "title": "Allocate ten reviews across a hundred decisions",
+        "kind": "experiment",
+        "text": "Use a synthetic table of scores and known mistakes. Compare uniform review, review of the ten highest scores and a mixed policy. Report the missed mistakes and the number of correct outputs retained.",
+        "builds_on": [
+          "monitor"
+        ]
+      }
+    ]
+  },
+  "control-game": {
+    "directions": [
+      {
+        "title": "Draw a two-policy frontier",
+        "kind": "theory",
+        "text": "Specify two review rules, two possible response types and a payoff table. For each mixing weight compute the lower envelope of safety and plot it against useful work. State who observes the random draw.",
+        "builds_on": [
+          "games"
+        ]
+      }
+    ]
+  },
+  "adaptive-review": {
+    "directions": [
+      {
+        "title": "Test a protocol ranking for sensitivity",
+        "kind": "computation",
+        "text": "Use synthetic review outcomes and vary the false-negative rate and the fraction of decisions requiring review. Report the range of settings in which each policy wins under the same budget.",
+        "builds_on": [
+          "adaptive",
+          "monitor"
+        ]
+      }
+    ]
+  },
+  "risk-judgment": {
+    "directions": [
+      {
+        "title": "Measure the first actionable warning",
+        "kind": "experiment",
+        "text": "Show a reviewer increasingly long prefixes of the same annotated records. Record when the first correct warning occurs relative to the last reversible action. Include harmless records to estimate false alarms.",
+        "builds_on": [
+          "judge"
+        ]
+      }
+    ]
+  },
+  "metric-baselines": {
+    "directions": [
+      {
+        "title": "Reweight a confusion matrix",
+        "kind": "computation",
+        "text": "Fix sensitivity and specificity, then vary prevalence from 0.01 to 0.99. Plot precision and \\(F_1\\) against the always-positive baseline and mark every ranking reversal.",
+        "builds_on": [
+          "validity",
+          "judge"
+        ]
+      }
+    ]
+  },
+  "emulator": {
+    "directions": [
+      {
+        "title": "Estimate total prevalence with two strata",
+        "kind": "theory",
+        "text": "Sample cases separately within each group. Weight the two estimated failure proportions by their group sizes. Compare uncertainty when the same number is reviewed per group and when sample size scales with group size.",
+        "builds_on": [
+          "emulator"
+        ]
+      }
+    ]
+  },
+  "runtime-rules": {
+    "directions": [
+      {
+        "title": "Measure both kinds of error",
+        "kind": "experiment",
+        "text": "Use mock approval and publication events. Include valid, invalid and incomplete histories. Compare the observed allow and block decisions with a manually specified table and report false blocks as well as missed violations.",
+        "builds_on": [
+          "rules"
+        ]
+      }
+    ]
+  },
+  "tool-order": {
+    "directions": [
+      {
+        "title": "Build a monitor for a versioned document",
+        "kind": "theory",
+        "text": "Specify edit, approve and publish events for two versions. Write the finite-state transition table and enumerate short traces. Compare the trace pairs that become indistinguishable if the version field is removed.",
+        "builds_on": [
+          "tools"
+        ]
+      }
+    ]
+  }
+}
