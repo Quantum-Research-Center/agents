@@ -1,0 +1,19 @@
+{
+ "title": "When a review comes too late",
+ "domain": "Oversight under delay",
+ "question": "When is it worth waiting for a review if the world may change while the reviewer looks?",
+ "why": "An approval is about the past. The agent acts in the present, and the value of oversight lies in how much of the past still holds.",
+ "first": "Solve the two-state Markov chain with flip probability r, reviewer error q and waiting cost c for delays of one and two steps.",
+ "done": "A decision threshold for every delay, a matching optimality proof, and the static threshold recovered at r = 0.",
+ "stage": "question",
+ "opened": "2026-12-31",
+ "updated": "2026-12-31",
+ "results": [],
+ "open": [],
+ "log": [
+  {
+   "date": "2026-12-31",
+   "text": "The question was chosen and the branch opened."
+  }
+ ]
+}
