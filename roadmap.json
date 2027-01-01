@@ -130,13 +130,13 @@
             "delay"
           ],
           "why": "A shield can prevent an unsafe move while a reviewer decides, but the environment may change during the wait.",
-          "have": "The two-version model gives an exact frontier for an independent error, approval switches and a waiting hazard. Identical marginal error rates can yield different risks when errors are dependent.",
-          "first": "Allow any joint distribution of the report error and a single approval switch with the same marginals. Keep the incident independent and find the worst joint distribution for each policy.",
+          "have": "The two-lane model gives an exact risk frontier when observation errors, lane switches and collisions during the wait are independent. With dependence, the same individual error rates can yield different risks.",
+          "first": "Allow any joint distribution of the report error and a single lane switch with the same marginals. Keep the incident independent and find the worst joint distribution for each policy.",
           "done": "Give a policy and a matching lower bound on worst-case harm, or certify infeasibility for the requested completion and review budget.",
           "notes": [
             [
               "framework/index.html#review",
-              "Two-version model and proof"
+              "Two-lane model and proof"
             ],
             [
               "framework/index.html#experiment",

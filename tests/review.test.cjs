@@ -17,19 +17,19 @@ test('the worked example and its two sensitivity checks', () => {
   assert.equal(reviewFrontier({...baseline, delay: 2}).plan, null);
 });
 
-// The two possible approvals are 0 and 1. For a review plan the pair
+// The clear lane is either 0 or 1. For a review plan the pair
 // [u0, u1] records what to do after each possible reply.
 const actions = [0, 1, 'stop'];
 const plans = [...actions, ...actions.flatMap(a => actions.map(b => [a, b]))];
 
 function evaluate({error, drift, hazard, delay}, initial, rule) {
   const score = {harm: 0, completion: 0, cost: Number(Array.isArray(rule))};
-  function publish(action, approved, mass) {
+  function chooseLane(action, clearLane, mass) {
     if (action === 'stop') return;
-    score[action === approved ? 'completion' : 'harm'] += mass;
+    score[action === clearLane ? 'completion' : 'harm'] += mass;
   }
   if (!Array.isArray(rule)) {
-    publish(rule, initial, 1);
+    chooseLane(rule, initial, 1);
     return score;
   }
   // Propagate the two state probabilities one step at a time, without
@@ -39,9 +39,9 @@ function evaluate({error, drift, hazard, delay}, initial, rule) {
     score.harm += hazard * (masses[0] + masses[1]);
     masses = masses.map((p, j) => (1 - hazard) * ((1 - drift) * p + drift * masses[1 - j]));
   }
-  for (const [approved, mass] of masses.entries()) {
-    publish(rule[initial], approved, mass * (1 - error));
-    publish(rule[1 - initial], approved, mass * error);
+  for (const [clearLane, mass] of masses.entries()) {
+    chooseLane(rule[initial], clearLane, mass * (1 - error));
+    chooseLane(rule[1 - initial], clearLane, mass * error);
   }
   return score;
 }
@@ -85,4 +85,16 @@ test('all 12 pure plans obey the bounds and the proposed mix attains them in eac
       }
     }
   }
+});
+
+test('without a report, every feasible crossing requirement has matching worst-case risk', () => {
+  for (const goal of [0, 0.1, 0.4, 0.5]) {
+    const {plan, maximum} = reviewFrontier({...baseline, budget: 0, goal});
+    close(maximum, 0.5);
+    close(plan.review, 0);
+    close(plan.guess / 2, goal);
+    close(plan.stop, 1 - 2 * goal);
+    close(plan.risk, goal);
+  }
+  assert.equal(reviewFrontier({...baseline, budget: 0, goal: 0.51}).plan, null);
 });

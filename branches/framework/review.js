@@ -42,9 +42,9 @@ function mountReviewLab(form) {
       get('point').setAttribute('cy', y(plan.risk));
     }
     const message = plan
-      ? 'Request review on ' + percent(plan.review) + ' of tasks, guess fairly on ' +
-        percent(plan.guess) + ' and stop on ' + percent(plan.stop) + '.'
-      : 'No policy meets this completion floor. Lower it to ' + percent(maximum) + ' or below.';
+      ? 'Ask the observer on ' + percent(plan.review) + ' of trials, choose a lane at random on ' +
+        percent(plan.guess) + ' and park on ' + percent(plan.stop) + '.'
+      : 'No policy meets this completion floor. Try ' + percent(Math.floor(100 * maximum + 1e-10) / 100) + ' or below.';
     get('policy').textContent = message;
     get('curve-desc').textContent = 'Maximum completion is ' + percent(maximum) +
       '. For ' + percent(data.goal) + ' completion, ' +

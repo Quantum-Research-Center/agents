@@ -30,3 +30,13 @@ section, .facts div {scroll-margin-top:18px}
   .metrics strong {font-size:14px}
   .metrics span {display:flex;flex-direction:column;justify-content:space-between}
 }
+.decision-table {width:100%;border-collapse:collapse;text-align:left;font-size:14px}
+.decision-table caption {text-align:left;font-size:13px;color:var(--muted);padding-bottom:6px}
+.decision-table :is(th,td) {padding:9px 12px;border-bottom:1px solid var(--line)}
+.decision-table thead {background:var(--panel)}
+.decision-table th {font-weight:600}
+.timing li {margin-bottom:8px;max-width:68ch}
+@media(max-width:520px) {
+  .decision-table {font-size:12px}
+  .decision-table :is(th,td) {padding:8px 3px}
+}

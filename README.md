@@ -10,7 +10,7 @@ Start with the [framework](branches/framework/index.html) and copy the [study te
 
 The main question is how little worst-case harm a single design can achieve for a given completion floor and resource budget. An implementable policy gives an upper bound. A bound that covers every admissible policy gives the other side.
 
-Open the [delayed review experiment](branches/framework/index.html#experiment) to see how the frontier changes when an approval becomes stale. The [calculator](branches/framework/review.js) evaluates the formula. Run `node --test tests/review.test.cjs` to check it against independently enumerated decisions and outcomes.
+Open the [delayed review experiment](branches/framework/index.html#experiment) to see how the frontier changes when a lane changes after an observer reports which route is clear. The [calculator](branches/framework/review.js) evaluates the formula. Run `node --test tests/review.test.cjs` to check it against independently enumerated decisions and outcomes.
 
 ## Where to start
 
