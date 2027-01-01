@@ -1,6 +1,6 @@
 {
   "title": "Agents",
-  "objective": "Find the least risk an agent must take to complete a task under limits on information, time and oversight. Prove when a guarantee is possible and construct counterexamples when it fails.",
-  "description": "A mathematical framework for agent safety, with an interactive model of delayed review, proofs, research questions and an annotated literature map.",
+  "objective": "Define agent safety and state the axioms that govern how agents, supervisors and their environments interact. Prove which safety guarantees follow and identify where they fail.",
+  "description": "Definitions, working axioms and proofs for mathematical models of agent safety, with worked examples and an annotated literature map.",
   "question": "When can we guarantee that an agent will act safely?"
 }

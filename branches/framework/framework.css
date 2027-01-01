@@ -40,3 +40,14 @@ section, .facts div {scroll-margin-top:18px}
   .decision-table {font-size:12px}
   .decision-table :is(th,td) {padding:8px 3px}
 }
+.page h3[id], #dependence {scroll-margin-top:18px}
+.ref {
+  display:inline-block;
+  margin-right:6px;
+  font:500 13px var(--f-mono);
+  text-decoration:none;
+  border-bottom:1px solid var(--line);
+}
+.ref:hover, h3:target .ref {border-color:var(--accent)}
+.page h3:target {color:var(--accent)}
+.page h3[id] + p {margin-top:0}

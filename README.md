@@ -4,13 +4,13 @@
 
 This Quantum Research Center project studies mathematical models of agent safety. The project pages follow the layout and interaction patterns of [Quantum experiments](https://github.com/Quantum-Research-Center/quantumexperiments). The [field directory and graph](directory.html) and [Agentic](agentic.html) cover related work.
 
-## Studying an agent
+## Foundations
 
-Start with the [framework](branches/framework/index.html) and copy the [study template](branches/framework/study-template.md). Specify what the agent and supervisor can observe, which actions actually execute and which environments the guarantee must cover. Measure harm, useful completion and review cost separately.
+The [mathematical framework](branches/framework/index.html) defines an agent, a supervisor, possible worlds and the traces they produce. Its [five working axioms](branches/framework/index.html#axioms) govern causal order, information, randomization, the persistence of a violation and how runs are judged.
 
-The main question is how little worst-case harm a single design can achieve for a given completion floor and resource budget. An implementable policy gives an upper bound. A bound that covers every admissible policy gives the other side.
+Start a study with the [template](branches/framework/study-template.md). Specify the model, say which axioms it satisfies and justify any additional assumptions. [Safety](branches/framework/index.html#guarantee) bounds the probability of a violation in every allowed world. Feasibility asks whether one design can satisfy that bound together with a completion requirement and a resource budget.
 
-Open the [delayed review experiment](branches/framework/index.html#experiment) to see how the frontier changes when a lane changes after an observer reports which route is clear. The [calculator](branches/framework/review.js) evaluates the formula. Run `node --test tests/review.test.cjs` to check it against independently enumerated decisions and outcomes.
+The [delayed review study](branches/framework/review.html) shows how to apply the definitions and derive a risk bound. Its [interactive example](branches/framework/review.html#experiment) lets you vary the delay, error rates and review budget. Run `node --test tests/review.test.cjs` to check the calculation against independently enumerated decisions and outcomes.
 
 ## Where to start
 

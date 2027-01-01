@@ -1,6 +1,6 @@
 {
   "updated": "31 December 2026",
-  "goal": "Bound the minimum risk of useful completion under limited information and review. For each bound, identify a policy that attains it or measure the remaining gap.",
+  "goal": "Use the framework’s definitions and axioms to state each safety claim. Identify which assumptions the proof needs and what fails when they change.",
   "stages": [
     {
       "title": "Baseline models",
@@ -104,7 +104,7 @@
           "done": "State a decision threshold for the two-state model and recover the static threshold when the state never changes.",
           "notes": [
             [
-              "framework/index.html#review",
+              "framework/review.html#review",
               "Fixed-delay example"
             ]
           ]
@@ -135,11 +135,11 @@
           "done": "Give a policy and a matching lower bound on worst-case harm, or certify infeasibility for the requested completion and review budget.",
           "notes": [
             [
-              "framework/index.html#review",
+              "framework/review.html#review",
               "Two-lane model and proof"
             ],
             [
-              "framework/index.html#experiment",
+              "framework/review.html#experiment",
               "Interactive risk frontier"
             ]
           ]
