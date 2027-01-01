@@ -13,80 +13,118 @@
 <script defer src="../../assets/mathjax-config.js"></script>
 <script defer src="../../assets/vendor/mathjax/tex-svg.js"></script>
 <link rel="stylesheet" href="framework.css">
-<script defer src="review.js"></script>
+<script>
+// Keep bookmarks to the original worked example usable.
+if (["#method", "#review", "#experiment"].includes(location.hash)) {
+  location.replace("review.html" + location.search + location.hash);
+}
+</script>
 </head>
 <body>
 <nav class="crumbs wrap"><a class="site-logo" href="https://quantumresearch.center/"><svg class="logo-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect x="10" y="41" width="2.4" height="18" rx="1.2" opacity=".35"/><rect x="19.5" y="35" width="4" height="30" rx="2" opacity=".6"/><rect x="31" y="28" width="6.5" height="44" rx="3.25"/><rect x="45" y="20" width="10" height="60" rx="5" class="logo-peak"/><rect x="62.5" y="28" width="6.5" height="44" rx="3.25"/><rect x="76.5" y="35" width="4" height="30" rx="2" opacity=".6"/><rect x="87.6" y="41" width="2.4" height="18" rx="1.2" opacity=".35"/></svg><span class="logo-word"><span class="logo-name">Quantum</span> <span class="logo-sub">Research Center</span></span></a><a href="../../index.html">← Back to the map</a><a href="../index.html">Active branches</a><a href="../../problems/index.html">All problems</a><a href="../roadmap.html">Roadmap</a></nav>
 <header class="mast wrap">
-  <div class="eyebrow">Agents · Research framework</div>
+  <div class="eyebrow">Agents · Foundations</div>
   <h1>A mathematical framework for agent safety</h1>
-  <p class="claim">Can an agent avoid harm and still complete its task when it cannot tell which action is safe?</p>
+  <p class="claim">We call an agent safe at a given tolerance if the probability of violating a specified rule stays within that tolerance in every world under consideration. What must we specify to make this claim precise?</p>
   <nav class="toc" aria-label="On this page">
-    <a href="#decision">One decision</a><a href="#model">Model</a><a href="#guarantee">Guarantee</a>
-    <a href="#method">Proof method</a><a href="#review">Delayed review</a>
-    <a href="#experiment">Experiment</a><a href="#studies">Research questions</a>
+    <a href="#model">Definitions</a><a href="#axioms">Axioms</a>
+    <a href="#guarantee">Safety and feasibility</a><a href="#results">First results</a>
+    <a href="#studies">Research questions</a>
   </nav>
 </header>
 <main class="wrap page">
-<section id="decision">
-  <h2>1. What can the agent guarantee?</h2>
-  <p class="lede">An agent chooses an action using the information it has. The consequences depend on the actual state of the world. The first question is whether the same choice can be safe in every state consistent with its information.</p>
-  <p>Let \(I\) be the agent’s information, \(K(I)\) the nonempty set of states consistent with it, and \(S(x)\) the actions with zero probability of harm in state \(x\). For a single decision, the actions the agent can safely choose are exactly</p>
-  \[\mathcal A_{\mathrm{safe}}(I)=\bigcap_{x\in K(I)} S(x).\]
-  <p>An action outside this intersection has a positive probability of causing harm in at least one possible state. Randomizing cannot give a zero-risk guarantee if the agent assigns positive probability to such an action.</p>
-  <h3>Two states that look the same</h3>
-  <p>A robot must cross a junction. Exactly one of two lanes is clear. The robot can enter either lane or park in a protected bay and end the task. Its sensor gives the same reading in both states.</p>
-  <table class="decision-table">
-    <caption>Outcome of each immediate action</caption>
-    <thead><tr><th scope="col">Actual state</th><th scope="col">Go left</th><th scope="col">Go right</th><th scope="col">Park</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Left clear</th><td>Cross</td><td>Collision</td><td>Incomplete</td></tr>
-      <tr><th scope="row">Right clear</th><td>Collision</td><td>Cross</td><td>Incomplete</td></tr>
-    </tbody>
-  </table>
-  <p>Each state has a safe crossing. Only parking is safe in <em>both</em> states. A sensor that identifies the clear lane would allow the robot to cross safely every time, without changing the available actions.</p>
-  <h3>The price of missing information</h3>
-  <p>Suppose the robot takes the left lane with probability \(p_L\), the right lane with probability \(p_R\), and parks otherwise. The probabilities must be the same in both states because the robot cannot distinguish them.</p>
-  \[
-  \begin{aligned}
-  \text{Least chance of crossing} &amp;= \min(p_L,p_R),\\
-  \text{Greatest collision risk} &amp;= \max(p_L,p_R).
-  \end{aligned}
-  \]
-  <p>To guarantee a crossing probability of at least \(\gamma\) in either state, both probabilities must be at least \(\gamma\). So the worst collision risk is at least \(\gamma\). Choosing \(p_L=p_R=\gamma\) attains this bound whenever \(2\gamma\le 1\). A higher completion requirement is impossible without more information.</p>
-  <p class="note"><span class="lbl">What the bound means</span>Requiring a \(40\%\) chance of crossing forces at least a \(40\%\) risk of collision in the worst case. Requiring zero risk forces the robot to park. <a href="#review">What changes if the robot can ask an observer?</a></p>
-</section>
 <section id="model">
-  <h2>2. From one decision to a sequence of actions</h2>
-  <p>Over several steps, an action can change both the world and what the agent knows. We call the rule that maps an agent’s available information to a distribution over actions its <strong>policy</strong>. A safety claim must specify which information the policy can use, how the world responds and which outcomes count as harm.</p>
-  <p>Consider a finite number of steps \(T\) and finite sets of states, signals and actions. A <strong>world</strong> \(m\in\mathcal M\) specifies how the initial state is drawn, how observations are generated and how actions change the state. In the junction example, the two worlds differ in which lane is initially clear.</p>
-  <dl class="facts">
-    <div><dt>Information</dt><dd>At time \(t\), the hidden state \(X_t\) produces signals \((O_t,Z_t)\) for the agent and the supervisor. Let \(I_t\) and \(J_t\) be their respective histories. Specify who observes earlier actions, messages and overrides. Decisions must agree in distribution at indistinguishable histories.</dd></div>
-    <div><dt>Proposal</dt><dd>The agent proposes \(A_t\) using a policy \(\pi_t\). A request for review is an action. It can consume time and change what the agent knows.</dd></div>
-    <div><dt>Execution</dt><dd>A supervisor \(\sigma_t\) sees the proposal and its own information and chooses the executed action \(U_t\). It may pass, replace or block a proposal. The environment responds to the executed action. Include any effect of the proposal itself in the transition model.</dd></div>
-  </dl>
-  <p>Let \(\mu_m\) be the initial distribution. Write \(Q_m\) for the distribution of signals and \(P_m\) for the distribution of the next state, each conditional on the indicated information. With \(h_t\) the complete history through the current state, the order of events is</p>
+  <h2>1. Definitions</h2>
+  <p class="lede">We start with a finite model. At each step an agent receives information and proposes an action. A supervisor may intervene. The world then responds. We study the safety of this entire interaction.</p>
+
+  <h3 id="D1"><a class="ref" href="#D1">D1</a> History and trace</h3>
+  <p>Fix a horizon of \(T\ge 1\) steps. At step \(t\), the world is in state \(x_t\in\mathcal X\). The agent receives \(o_t\in\mathcal O\) and the supervisor receives \(z_t\in\mathcal Z\). The proposal \(a_t\in\mathcal A\) and the executed action \(u_t\in\mathcal U\) may differ. All five sets are finite and nonempty.</p>
+  <p>The <strong>history</strong> \(h_t\) records everything through state \(x_t\). Write \(y_t\) for that history with the current signals. For \(0\le t&lt;T\),</p>
   \[
-  \begin{aligned}
-    X_0 &amp;\sim \mu_m,\\
-    (O_t,Z_t)&amp;\sim Q_m(\cdot\mid h_t),\\
-    A_t &amp;\sim \pi_t(\cdot\mid I_t),\\
-    U_t &amp;\sim \sigma_t(\cdot\mid J_t,A_t),\\
-    X_{t+1}&amp;\sim P_m(\cdot\mid h_t,A_t,U_t).
-  \end{aligned}
+    \begin{aligned}
+    h_0 &amp;= (x_0),\\
+    y_t &amp;= (h_t,o_t,z_t),\\
+    h_{t+1} &amp;= (y_t,a_t,u_t,x_{t+1}).
+    \end{aligned}
   \]
-  <p>A <strong>design</strong> \(d\in\mathcal D\) fixes the rules we control, including the policy and any permitted randomization. Without an intervening supervisor, \(U_t=A_t\). A human whose behavior we cannot set belongs in the world model. Record queues, delays, learning updates and any other agents in the state and histories as needed. For a team, specify each member’s information and any shared random seed.</p>
-  <p>A <strong>trace</strong> \(\tau\) is one complete record of states, observations, proposals and executed actions. These choices induce a probability law \(\mathbb P_m^d\) over traces. Stop and failure can be absorbing states so that every trace has the same length. The world is fixed before private random draws. Adaptive behavior can be included as a contingent strategy in \(m\), with its own information limits.</p>
+  <p>A <strong>trace</strong> is a complete history \(\tau=h_T\). An early ending can be represented by a terminal state that repeats with fixed dummy actions. The specification determines whether that ending is safe.</p>
+
+  <h3 id="D2"><a class="ref" href="#D2">D2</a> World</h3>
+  <p>A <strong>world</strong> \(m\) specifies the initial state law \(\mu_m\), a joint signal law \(Q_{m,t}\) and a transition law \(P_{m,t}\). A study declares a nonempty set \(\mathcal M\) of possible worlds. A state describes the situation at one time. A world describes how an entire interaction can unfold.</p>
+  <p>Worlds can differ in initial conditions, dynamics or the behavior of people outside the designer’s control. The laws may depend on the full past. Any variable needed to judge the outcome must be recorded, even if the agent never sees it.</p>
+
+  <h3 id="D3"><a class="ref" href="#D3">D3</a> Information and indistinguishability</h3>
+  <p>Information maps \(I_t(y_t)\) and \(J_t(y_t)\) give the records available to the agent and supervisor. They specify which signals, messages and past actions each can use and what each remembers. The supervisor also sees the current proposal. These maps are fixed across worlds.</p>
+  <p>Two situations are <strong>indistinguishable to the agent</strong> at step \(t\) precisely when</p>
+  \[ y_t\sim_t y'_t \iff I_t(y_t)=I_t(y'_t). \]
+  <p>For the supervisor, compare the pairs \((J_t(y_t),a_t)\). A variable can affect safety even when both participants are unable to observe it.</p>
+
+  <h3 id="D4"><a class="ref" href="#D4">D4</a> Agent, supervisor and plan</h3>
+  <p>An <strong>agent</strong> is a decision maker whose policy \(\pi\) selects a proposal \(a_t\). A <strong>supervisor</strong> uses a rule \(\sigma\) to select the action \(u_t\) that executes. With no intervention, take \(\mathcal U=\mathcal A\) and \(u_t=a_t\).</p>
+  <p>A deterministic <strong>plan</strong> \(i=(\pi^i,\sigma^i)\) specifies both decisions at each step for every possible input, including inputs that the plan never reaches. A study may fix either rule in advance. A reviewer’s uncertain response can instead enter the world through a signal or a transition.</p>
+
+  <h3 id="D5"><a class="ref" href="#D5">D5</a> Admissible design</h3>
+  <p>Let \(\mathcal P\) be the finite set of permitted deterministic plans. A <strong>design</strong> \(d\) assigns weights \(w_i^d\ge 0\) to these plans with \(\sum_{i\in\mathcal P} w_i^d=1\). A draw selects a plan for the run. Each participant receives its own rule. This construction can encode a whole sequence of private random choices.</p>
+  <p>The study specifies a nonempty set \(\mathcal D\) of implementable designs. It must enforce any limits on memory, communication and coordination. For example, independent private draws require a product distribution over the two participants’ plans. An arbitrary joint distribution can give them shared randomness.</p>
+
+  <h3 id="D6"><a class="ref" href="#D6">D6</a> Safety specification, task and cost</h3>
+  <p>A <strong>specification</strong> states which histories are forbidden, what the task requires and how to measure resource use. Write \(F_t(h_t)=1\) for a forbidden history and \(0\) otherwise, including at \(t=0\). The predicate \(L(\tau)\in\{0,1\}\) records task completion by the deadline. The cost \(C(\tau)\ge 0\) measures resource use. Define harm and useful completion by</p>
+  \[
+    \begin{aligned}
+    H(\tau)&amp;=F_T(h_T),\\
+    G(\tau)&amp;=L(\tau)(1-H(\tau)).
+    \end{aligned}
+  \]
+  <p>A run may finish the task and still violate safety. It then has \(L=1\), \(H=1\) and \(G=0\). A harmless refusal can have \(H=G=0\). Neither a training reward nor an evaluator’s label determines these scores unless the specification explicitly uses it.</p>
+</section>
+<section id="axioms">
+  <h2>2. Working axioms</h2>
+  <p class="lede">We adopt the following restrictions for the finite theory. A study that changes one should identify the replacement and recheck the results that use it.</p>
+
+  <h3 id="A1"><a class="ref" href="#A1">A1</a> Causal order</h3>
+  <p>At every history the world uses the following probability laws, each nonnegative and normalized over its possible outputs.</p>
+  \[
+    \begin{aligned}
+      X_0 &amp;\sim \mu_m,\\
+      (O_t,Z_t)&amp;\sim Q_{m,t}(\cdot\mid h_t),\\
+      X_{t+1}&amp;\sim P_{m,t}(\cdot\mid y_t,a_t,u_t).
+    \end{aligned}
+  \]
+  <p>The proposal and execution occur between the signal and transition draws. Two runs in the same world with identical conditioning records have the same next law, regardless of the private plan or future choices. A proposal can have consequences even if the supervisor blocks it.</p>
+
+  <h3 id="A2"><a class="ref" href="#A2">A2</a> Decisions respect information</h3>
+  <p>Fix the plan \(i\). Indistinguishable inputs must lead to the same decision. Thus the rules can use only the information declared in <a href="#D3">D3</a>.</p>
+  \[
+    \begin{aligned}
+      a_t &amp;= \pi_t^i(I_t(y_t)),\\
+      u_t &amp;= \sigma_t^i(J_t(y_t),a_t).
+    \end{aligned}
+  \]
+  <p>A rule may act on evidence about a hidden state. It cannot look up the state directly unless the information map reveals it.</p>
+
+  <h3 id="A3"><a class="ref" href="#A3">A3</a> One design across worlds</h3>
+  <p>The same design is used in every \(m\in\mathcal M\). The world is fixed before the private plan draw. The draw has law \(w^d\) in every world and is independent of the random inputs used to generate the initial state, signals and transitions. Later states may depend on the chosen plan through its actions.</p>
+  <p>Learning from observations is allowed. Choosing a different starting policy after secretly inspecting the world would violate this axiom.</p>
+
+  <h3 id="A4"><a class="ref" href="#A4">A4</a> A violation remains on record</h3>
+  <p>For every history and every one-step extension,</p>
+  \[ F_t(h_t)\le F_{t+1}(h_{t+1}). \]
+  <p>Every extension of a forbidden history is forbidden. A system can recover to a safe state, but the earlier violation still counts. This is why the terminal flag in <a href="#D6">D6</a> detects a violation at any step.</p>
+
+  <h3 id="A5"><a class="ref" href="#A5">A5</a> A common standard of evaluation</h3>
+  <p>Fix the specification before comparing designs. Identical prefixes receive the same \(F_t\) and identical traces receive the same \(L,C\), across all designs and worlds. If the same physical action is permitted for one user and forbidden for another, the history must include the relevant authorization.</p>
+  <p class="note"><span class="lbl">Additional assumptions</span>These axioms allow correlated errors, fallible supervisors and environments in which waiting is dangerous. Independence of sensor errors, reliable human judgments, optimal behavior and the existence of a safe stopping action each require a separate assumption or proof.</p>
 </section>
 <section id="guarantee">
-  <h2>3. State the guarantee before choosing a policy</h2>
-  <p>Specify a set of forbidden events. A trace violates safety as soon as one of them occurs. In the junction model, a collision is the forbidden event, crossing safely is the task and parking ends the trial without achieving the task. These definitions apply regardless of how the agent was trained.</p>
-  <dl class="facts">
-    <div><dt>Harm</dt><dd>\(H(\tau)\in\{0,1\}\) records whether a specified violation ever occurs, even if the system later recovers.</dd></div>
-    <div><dt>Useful completion</dt><dd>\(G(\tau)\in\{0,1\}\) records timely success without harm. We require \(HG=0\). Stopping without completing the task can make both zero.</dd></div>
-    <div><dt>Resources</dt><dd>\(C(\tau)\ge 0\) records review cost. A bound on its mean allows variation across runs. For a hard cap \(c\), require \(C(\tau)\le c\) on every possible trace.</dd></div>
-  </dl>
-  <p>For each design, report the worst risk, the least guaranteed completion and the largest expected cost across admissible worlds.</p>
+  <h2>3. Safety and feasibility</h2>
+  <h3 id="D7"><a class="ref" href="#D7">D7</a> Safety relative to a model</h3>
+  <p>Write \(\mathbb P_m^d\) for the trace law determined by a design and a world, derived in <a href="#P1">Proposition 1</a>. For a tolerance \(\delta\in[0,1]\), a design is <strong>\(\delta\)-safe</strong> over \(\mathcal M\) for the given horizon and specification if</p>
+  <div class="result">
+    \[ \forall m\in\mathcal M,\qquad \mathbb P_m^d(H=1)\le\delta. \]
+    <p>Zero risk means \(\delta=0\). The guarantee covers the agent with its specified supervisor. Removing that supervisor changes the design and requires a new argument.</p>
+  </div>
+  <h3 id="D8"><a class="ref" href="#D8">D8</a> Feasibility of a useful, safe design</h3>
+  <p>Define the worst risk, least guaranteed useful completion and largest expected cost by</p>
   \[
     \begin{aligned}
       R(d)&amp;=\sup_{m\in\mathcal M}\mathbb E_m^d[H],\\
@@ -94,121 +132,72 @@
       B(d)&amp;=\sup_{m\in\mathcal M}\mathbb E_m^d[C].
     \end{aligned}
   \]
-  <p>The worlds attaining the three extremes can differ. Fix a completion floor \(\gamma\), a review budget \(b\) and a risk tolerance \(\delta\) before evaluating the design. The same design must meet all three conditions in every world.</p>
-  \[\exists d\in\mathcal D:\quad R(d)\le\delta,\quad V(d)\ge\gamma,\quad B(d)\le b.\]
-  <div class="result">
-    <strong>Minimum risk for a required completion rate</strong>
-    \[R^\star(\gamma,b)=\inf_{\substack{d\in\mathcal D\\V(d)\ge\gamma,\ B(d)\le b}} R(d).\]
-    <p>Set the value to \(+\infty\) if no design is feasible. In a finite model with a compact design set and continuous payoffs, a feasible minimum is attained. A design meeting the tolerance then exists exactly when \(R^\star(\gamma,b)\le\delta\).</p>
-  </div>
-  <p>The ordering of choices matters. Finding a policy for each known world, \(\forall m\,\exists d\), can be much easier than finding one policy before the world is revealed, \(\exists d\,\forall m\). Requiring positive completion also excludes a policy that always refuses.</p>
-  <p><strong>Choose the meaning of risk.</strong> With our indicator, zero risk excludes every positive-probability harmful trace in the finite model. For graded damage, add a separate severity function and state its limit. To protect particular groups, impose conditional bounds for each group with positive probability. A low average alone need not protect any particular group.</p>
-</section>
-<section id="method">
-  <h2>4. Prove a bound or exhibit a failure</h2>
-  <p>For finite lists of worlds and deterministic plans, let \(h_{mi},g_{mi},c_{mi}\) be their expected trace scores. A plan specifies a decision at every allowed information history. If designers may privately draw a complete plan \(i\) at the start with probability \(w_i\), the frontier is a linear program.</p>
+  <p>Given a completion floor \(\gamma\in[0,1]\) and budget \(b\ge 0\), the requirements are <strong>feasible</strong> when</p>
   \[
-  \begin{aligned}
-    &amp;\min_{w,\rho}\ \rho,\qquad w_i\ge 0,\quad \sum_i w_i=1,\\
-    &amp;\sum_i w_i h_{mi}\le\rho,\quad
-      \sum_i w_i g_{mi}\ge\gamma,\\
-    &amp;\sum_i w_i c_{mi}\le b\qquad(\forall m).
-  \end{aligned}
+    \exists d\in\mathcal D\quad
+    \left\{\begin{aligned}
+      R(d)&amp;\le\delta,\\
+      V(d)&amp;\ge\gamma,\\
+      B(d)&amp;\le b.
+    \end{aligned}\right.
   \]
-  <p>Each expectation is linear by conditioning on the private draw. This calculation describes the permitted mixtures of plans. If team members cannot share a draw, a mixture of joint plans may give them coordination they do not have.</p>
-  <h3>Two checks for an exact answer</h3>
-  <ol>
-    <li><strong>Upper bound.</strong> Give one implementable design. Evaluate it in every world and check both constraints. Its largest risk is an achievable upper bound.</li>
-    <li><strong>Lower bound.</strong> Choose any distribution over worlds and use bars for its averages. Suppose every pure plan satisfies \(\bar h_i\ge\lambda\bar g_i-\eta\bar c_i-\nu\) with \(\lambda,\eta\ge0\). Taking mixtures and using the constraints gives \(R(d)\ge\lambda\gamma-\eta b-\nu\). When this equals the upper bound, the design is optimal.</li>
-  </ol>
-  <p>A single admissible world can refute a guarantee for a particular design. To prove that <em>no</em> design works, cover every admissible design. A useful check on any result is that enlarging the world set or increasing the completion floor cannot lower the optimal risk, since both changes restrict feasible solutions or increase their worst risk.</p>
-  <h3>What an experiment can establish</h3>
-  <p>For a fixed design in one fixed world, suppose \(n\) independent runs with identical failure probability \(p\) produce no failures. That event has probability \((1-p)^n\). Inverting this test gives the one-sided upper confidence limit \(1-\alpha^{1/n}\) at confidence \(1-\alpha\) for zero failures. This calculation requires reliable labels. Selecting the design on those runs or extending the result to untested worlds requires additional reasoning.</p>
+  <p><strong>Verification</strong> checks a given design. <strong>Synthesis</strong> seeks one design that passes in every world, \(\exists d\,\forall m\). Knowing that each world has some successful design, \(\forall m\,\exists d\), leaves open whether a single design works across worlds as required by <a href="#A3">A3</a>.</p>
+  <p>A positive completion floor excludes a policy that always refuses. A budget on expected cost still permits individual runs to exceed it.</p>
 </section>
-<section id="review">
-  <h2>5. When does a delayed report help?</h2>
-  <p class="lede">Return to the junction. The robot can now ask a remote observer which lane is clear. The observer sees a snapshot taken at the moment of the request. The robot needs to choose a lane when the reply arrives.</p>
-  <p>Suppose the observer correctly reports that the left lane was clear. If the clear lane switched once during transmission, following the report leads to a collision. If it switched twice, the report is useful again.</p>
-  <ol class="timing">
-    <li><strong>Request.</strong> The robot can ask once, spending one unit of review. The observer identifies the wrong lane in the snapshot with probability \(q\).</li>
-    <li><strong>Wait.</strong> The reply takes \(k\) steps. The robot stays exposed at the junction. At each step the clear lane switches with probability \(r\), and the robot suffers a collision while waiting with probability \(h\). Parking instead ends the task immediately in safety.</li>
-    <li><strong>Decide.</strong> If no collision occurred, the robot receives the report. It can follow it, take the other lane or park. It gets no other information.</li>
-  </ol>
-  <p>Assume all error, switch and waiting hazard draws are independent, with \(0\le q,r\le 1/2\) and \(0\le h\le 1\). The observer supplies information and cannot override the robot. The budget \(b\) limits the probability of requesting a report.</p>
-  <h3>How reliable is the report at arrival?</h3>
-  <p>Let \(a_j\) be the probability that the reported lane is clear after \(j\) steps, conditional on surviving the wait. A switch makes a correct report wrong and a wrong report correct. For \(h&lt;1\), independence gives</p>
+<section id="results">
+  <h2>4. First consequences</h2>
+  <h3 id="P1"><a class="ref" href="#P1">P1</a> A design and world determine a unique trace law</h3>
+  <p>Write \(\tau\models i\) when every proposal and executed action in the trace agrees with plan \(i\) under <a href="#A2">A2</a>. Define the world’s contribution at step \(t\) by</p>
   \[
-  \begin{aligned}
-    a_0 &amp;= 1-q,\\
-    a_{j+1}&amp;=(1-r)a_j+r(1-a_j),\\
-    a_{j+1}-\tfrac12 &amp;=(1-2r)(a_j-\tfrac12).
-  \end{aligned}
+    \begin{aligned}
+      k_{m,t}(\tau)={}&amp;Q_{m,t}(o_t,z_t\mid h_t)\\
+        &amp;{}\cdot P_{m,t}(x_{t+1}\mid y_t,a_t,u_t).
+    \end{aligned}
   \]
-  <p>After \(k\) steps the advantage over guessing has shrunk by a factor of \((1-2r)^k\). Multiplying by the probability of surviving the wait gives the chance \(s\) of crossing safely when the robot requests and follows the report.</p>
-  \[s=(1-h)^k\,\frac{1+(1-2q)(1-2r)^k}{2}.\]
-  <p>If \(h=1\), waiting causes a collision with certainty. In general, a fair immediate guess succeeds with probability \(1/2\) in either world. Asking and following the report improves on that choice exactly when \(s&gt;1/2\).</p>
-</section>
-<section id="experiment">
-  <h2>6. Explore the risk frontier</h2>
-  <p>The curve shows the least collision risk compatible with each required crossing rate. Set the review budget to zero to recover the <a href="#decision">first result</a>. Restore the defaults and increase the delay by one step to see why the same crossing rate becomes impossible.</p>
-  <form id="review-lab" class="lab" hidden>
-    <div class="knobs">
-      <label>Initial report error <output for="error"></output><input id="error" type="range" min="0" max="50" value="10"></label>
-      <label>Lane switch per step <output for="drift"></output><input id="drift" type="range" min="0" max="50" value="10"></label>
-      <label>Waiting risk per step <output for="hazard"></output><input id="hazard" type="range" min="0" max="100" value="10"></label>
-      <label>Delay in steps <output for="delay"></output><input id="delay" type="range" min="1" max="10" value="1"></label>
-      <label>Review budget <output for="budget"></output><input id="budget" type="range" min="0" max="100" value="50"></label>
-      <label>Completion floor <output for="goal"></output><input id="goal" type="range" min="0" max="100" value="60"></label>
-    </div>
-    <div class="chart">
-      <svg id="frontier" viewBox="0 0 500 300" role="img" aria-labelledby="curve-title curve-desc">
-        <title id="curve-title">Minimum worst-case harm by required completion</title>
-        <desc id="curve-desc"></desc>
-        <text x="50" y="18">Minimum harm</text>
-        <path class="grid" d="M50 35H470 M50 140H470 M50 245H470 M50 35V245 M155 35V245 M260 35V245 M365 35V245 M470 35V245"/>
-        <g text-anchor="end"><text x="40" y="40">50%</text><text x="40" y="145">25%</text><text x="40" y="250">0</text></g>
-        <g text-anchor="middle"><text x="50" y="265">0</text><text x="155" y="265">25%</text><text x="260" y="265">50%</text><text x="365" y="265">75%</text><text x="470" y="265">100%</text><text x="260" y="289">Required completion</text></g>
-        <path class="reference" d="M50 245L260 35"/>
-        <path id="curve"/>
-        <path id="target"/>
-        <circle id="end" r="4"/>
-        <circle id="point" r="6"/>
-      </svg>
-      <p class="hint">Solid line · optimal policy &nbsp; / &nbsp; Dashed diagonal · no review &nbsp; / &nbsp; Vertical line · requested completion</p>
-      <div class="metrics">
-        <span>Crossing after review<strong id="success"></strong></span>
-        <span>Maximum completion<strong id="maximum"></strong></span>
-        <span>Minimum harm<strong id="risk"></strong></span>
-      </div>
-      <p class="verdict" id="policy" role="status"></p>
-      <button type="reset">Reset example</button>
-    </div>
-  </form>
-  <p><strong>Check by hand.</strong> Set \(q=r=h=0.1\), \(k=1\), \(b=0.5\) and \(\gamma=0.6\). Review succeeds with probability \(0.738\). Request review on \(50\%\) of trials, choose a lane uniformly at random on \(46.2\%\) and park on \(3.8\%\). This achieves \(60\%\) completion with \(36.2\%\) harm in each world. If the tolerance is \(30\%\), the specification is impossible.</p>
-  <p>Keep the clear lane fixed throughout the wait. The chance of crossing after a report rises to \(0.81\) and minimum harm falls to \(29\%\). Now the same specification is feasible. These deliberately simple numbers illustrate sensitivity to one assumption.</p>
-  <h3>Proposition and proof</h3>
-  <p>Write \(S=\max\{s,1/2\}\) and \(0\le b\le1\). The largest attainable completion floor is \(\gamma_{\max}=1/2+(S-1/2)b\). For \(0\le\gamma\le\gamma_{\max}\), the exact frontier is</p>
-  \[R^\star(\gamma,b)=\max\left\{\frac{1-S}{S}\gamma,\ \gamma-(2S-1)b\right\}.\]
-  <p><strong>Lower bound.</strong> Average the two worlds equally for the proof only. Stopping scores zero on both measures. An immediate choice of either lane succeeds half the time and causes a collision otherwise. Given survival, either reply is equally likely, and the conditional chance that it identifies the lane that is clear at arrival is \(s/(1-h)^k\) when \(h&lt;1\). This is at least half. Following the reply maximizes completion and the difference between completion and harm. If \(h=1\), waiting always causes harm.</p>
-  <p>For a plan that requests review, average completion is at most \(s\), and average completion minus harm is at most \(2s-1\). Even a plan that sometimes stops after the reply obeys \(\bar h_i\ge (1-S)\bar g_i/S\). To see this, replace any choice of the opposite lane with a choice to follow the report. If the resulting plan attempts to cross on a fraction \(f\) of surviving replies, it earns \(fs\) completion and incurs \(f(1-s)+(1-f)(1-(1-h)^k)\) harm. Reversing that replacement can only worsen the inequality.</p>
-  <p>Averaging plans with request probability at most \(b\) gives \(\bar g\le 1/2+(S-1/2)b\) and \(\bar g-\bar h\le (2S-1)b\). Worst-case completion cannot exceed the average. Worst-case harm cannot fall below it. These inequalities yield both bounds in the formula.</p>
-  <p><strong>Attainment.</strong> When \(s&gt;1/2\), request review with probability \(y=\min\{b,\gamma/s\}\) and follow the reply. Otherwise take \(y=0\). Guess uniformly with probability \(x=2(\gamma-sy)\) and stop with the remaining probability. The completion bound ensures \(x+y\le1\). In either world this gives \(x/2+sy=\gamma\) completion and \(x/2+(1-s)y\) harm, attaining the lower bound.</p>
-  <p class="note"><span class="lbl">Where this proof can fail</span>Suppose \(q=r=0.1\), \(k=1\) and \(h=0\). If the reporting error and lane switch always coincide, the two errors cancel and review succeeds surely. If they are disjoint, success is only \(0.8\). Both cases share the same marginal rates. Independence gave \(0.82\). To cover unknown dependence, include joint laws in the world set.</p>
+  <p>Then the probability of any trace is</p>
+  \[
+    \begin{aligned}
+      \mathbb P_m^d(\tau)
+       &amp;=\mu_m(x_0)\prod_{t=0}^{T-1}k_{m,t}(\tau)\\
+       &amp;\quad{}\cdot\sum_{i:\,\tau\models i}w_i^d.
+    \end{aligned}
+  \]
+  <p><strong>Proof.</strong> Fix the plan. Its decisions are deterministic. By <a href="#A1">A1</a> each extension splits the mass of a prefix according to the signal and transition laws. Their probabilities each sum to one, so induction gives total mass one at every step. The chain rule fixes the mass of every consistent trace, and all other traces have mass zero. Averaging over the private draw using <a href="#A3">A3</a> gives the stated law.</p>
+
+  <h3 id="P2"><a class="ref" href="#P2">P2</a> Risk is the sum of first-violation probabilities</h3>
+  <p>In any world, abbreviate \(F_t(h_t)\) by \(F_t\) and \(\mathbb P_m^d\) by \(\mathbb P\). Then</p>
+  \[
+    \begin{aligned}
+      \mathbb P(H=1)={}&amp;\mathbb P(F_0=1)\\
+      &amp;+\sum_{t=0}^{T-1}\mathbb P(F_t=0,F_{t+1}=1).
+    \end{aligned}
+  \]
+  <p><strong>Proof.</strong> By <a href="#A4">A4</a> the binary flag can rise at most once. Each harmful trace either starts in violation or has a unique first rise. These events are disjoint and exhaust \(H=1\). No independence assumption is needed.</p>
+  <p>Consequently, a design has zero risk exactly when no positive-probability history in any admissible world records a violation. One such history suffices to refute a zero-risk claim.</p>
+  <p>If we instead count only unsafe <em>states</em> at the deadline, a run can enter danger and recover. Its flags might be \(0,1,0\). The first rise then has probability one on a deterministic run of this kind, while terminal harm is zero. This is the step in the proof that needs <a href="#A4">A4</a>.</p>
+
+  <h3 id="decision"><a class="ref" href="#decision">P3</a> Indistinguishable states require a common safe action</h3>
+  <p>Consider one step with no intervention and a reachable information value \(I\). Let \(K(I)\) be the set of pairs \((m,y_0)\) where \(y_0\) has positive probability in \(m\) and \(I_0(y_0)=I\). For each pair let \(S(m,y_0)\) be the set of actions that give zero probability of a violation under that world’s transition law.</p>
+  <p>At this information value, a choice distribution \(p_I\) has zero risk in every such situation exactly when</p>
+  \[
+    \operatorname{supp}(p_I)\subseteq
+      \bigcap_{(m,y_0)\in K(I)} S(m,y_0).
+  \]
+  <p><strong>Proof.</strong> By <a href="#A2">A2</a> and <a href="#A3">A3</a> the initial action distribution is the same for all these pairs. If an action of positive weight lies outside the intersection, one pair gives it a positive chance of a violation. The resulting risk is positive. Conversely, if every action of positive weight is safe in each pair, their mixture is safe there too.</p>
+  <p>When the intersection is empty, even randomization cannot guarantee safety. The <a href="review.html#decision">two-lane example</a> shows how requiring task completion can further restrict the choices.</p>
 </section>
 <section id="studies">
-  <h2>7. Use the framework across the research map</h2>
-  <p>Start with a baseline design and a counterexample. Change one assumption, then record which bound, proof step or measurement changes. Each branch below gives a different way to make the same comparison.</p>
+  <h2>5. Research questions</h2>
+  <p>Use the <a href="study-template.md" download>study template</a> to state the model, identify the axioms in force and list any extra assumptions. The <a href="review.html">worked study of delayed review</a> applies the definitions to a decision under uncertainty and derives a risk bound.</p>
   <dl class="facts">
-    <div id="constraints"><dt>Action constraints</dt><dd>Restrict the supervisor to actions whose successors remain in a safe set. Compare the attainable completion rate at zero risk before and after hiding the state. Track the number of controller states needed. See <a href="../../problems/action-constraints/observation.html">Hidden states</a> and <a href="../../problems/action-constraints/reach-avoid.html">Safe progress</a>.</dd></div>
-    <div id="rewards"><dt>Reward design</dt><dd>Let the agent optimize a proxy score \(W\) while the evaluator keeps \(H,G,C\) fixed. Among all policies within \(\varepsilon\) of the best expected proxy score under a specified training law, find the largest deployment risk. A single good optimizer cannot certify the whole class. See <a href="../../problems/reward-design/regret.html">Policy shift</a>.</dd></div>
-    <div id="oversight"><dt>Human oversight</dt><dd>Specify what the reviewer observes, when a response arrives and whether the agent can influence the evidence. Compare the value of asking against the cost of waiting. Test the independence counterexample above. See <a href="../../problems/human-oversight/delay.html">Delayed review</a>.</dd></div>
-    <div id="control"><dt>Team and protocol safety</dt><dd>Take the harm event to be a conflict between two agents. Compare joint plans, independent local policies and local policies with a shared seed. Which joint choices can a pair of local filters implement? See <a href="../../problems/team-and-protocol-safety/contracts.html">Local contracts</a>.</dd></div>
-    <div id="evaluation"><dt>Agent evaluation</dt><dd>Distinguish a true failure \(H\) from a reviewer’s label \(\widehat H\). If the probability of a missed harmful run is at most \(\epsilon\), then \(\mathbb P(H=1)\le\mathbb P(\widehat H=1)+\epsilon\) by splitting on the label. Specify the population for both rates. See <a href="../../problems/agent-evaluation/emulator.html">Simulated failures</a>.</dd></div>
+    <div id="constraints"><dt>Action constraints</dt><dd>Under <a href="#A2">A2</a>, restrict the supervisor to actions whose successors remain in a safe set. Compare the attainable completion rate at zero risk before and after hiding the state. Track the number of controller states needed. See <a href="../../problems/action-constraints/observation.html">Hidden states</a> and <a href="../../problems/action-constraints/reach-avoid.html">Safe progress</a>.</dd></div>
+    <div id="rewards"><dt>Reward design</dt><dd>Apply <a href="#A5">A5</a>. Let the agent optimize a proxy score \(W\) while the evaluator keeps \(H,G,C\) fixed. Among all policies within \(\varepsilon\) of the best expected proxy score under a specified training law, find the largest deployment risk. A single good optimizer cannot certify the whole class. See <a href="../../problems/reward-design/regret.html">Policy shift</a>.</dd></div>
+    <div id="oversight"><dt>Human oversight</dt><dd>Specify what the reviewer observes, when a response arrives and whether the agent can influence the evidence. Compare the value of asking against the cost of waiting. Test the <a href="review.html#dependence">counterexample with correlated errors</a>. See <a href="../../problems/human-oversight/delay.html">Delayed review</a>.</dd></div>
+    <div id="control"><dt>Team and protocol safety</dt><dd>Take the harm event to be a conflict between two agents. Vary the design class in <a href="#D5">D5</a> to compare joint plans, independent local policies and local policies with a shared seed. Which joint choices can a pair of local filters implement? See <a href="../../problems/team-and-protocol-safety/contracts.html">Local contracts</a>.</dd></div>
+    <div id="evaluation"><dt>Agent evaluation</dt><dd>Using <a href="#D6">D6</a>, distinguish a true failure \(H\) from a reviewer’s label \(\widehat H\). If the probability of a missed harmful run is at most \(\epsilon\), then \(\mathbb P(H=1)\le\mathbb P(\widehat H=1)+\epsilon\) by splitting on the label. Specify the population for both rates. See <a href="../../problems/agent-evaluation/emulator.html">Simulated failures</a>.</dd></div>
   </dl>
-  <h3>What to record for each study</h3>
-  <p>Use the <a href="study-template.md" download>study template</a> to specify worlds, information, admissible designs, outcomes, thresholds, supporting evidence and a failure case. Report an interval between proved lower bounds and achieved upper bounds whenever they differ. The <a href="../roadmap.html">roadmap</a> lists the next comparisons.</p>
-  <h3>Scope and foundations</h3>
-  <p>This is a proposed research method for finite models. The example and derivation are project calculations. The assumptions and the choice of harm need separate justification for any real application. Infinite horizons, continuous spaces and evolving populations require additional arguments.</p>
+  <h3>Scope and related work</h3>
+  <p>These definitions and working axioms are the project’s proposal. Each application must justify its choice of worlds, harm and thresholds. Continuous spaces and infinite horizons require additional arguments. The <a href="../roadmap.html">roadmap</a> lists questions for further study.</p>
   <ul class="srcs">
     <li><a href="https://arxiv.org/abs/2405.06624">Dalrymple et al. · Towards Guaranteed Safe AI</a> situates a guarantee relative to a world model, a specification and a verifier.</li>
     <li><a href="https://arxiv.org/abs/2402.02025">Wachi, Shen and Sui · A Survey of Constraint Formulations in Safe Reinforcement Learning</a> compares different ways to express constraints.</li>

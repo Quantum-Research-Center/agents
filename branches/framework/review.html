@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The cost of delayed review · Agents</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../problems/style.css">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/logo.css">
+<link rel="stylesheet" href="../../assets/mathjax.css">
+<script defer src="../../assets/mathjax-config.js"></script>
+<script defer src="../../assets/vendor/mathjax/tex-svg.js"></script>
+<link rel="stylesheet" href="framework.css">
+<script defer src="review.js"></script>
+</head>
+<body>
+<nav class="crumbs wrap"><a class="site-logo" href="https://quantumresearch.center/"><svg class="logo-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect x="10" y="41" width="2.4" height="18" rx="1.2" opacity=".35"/><rect x="19.5" y="35" width="4" height="30" rx="2" opacity=".6"/><rect x="31" y="28" width="6.5" height="44" rx="3.25"/><rect x="45" y="20" width="10" height="60" rx="5" class="logo-peak"/><rect x="62.5" y="28" width="6.5" height="44" rx="3.25"/><rect x="76.5" y="35" width="4" height="30" rx="2" opacity=".6"/><rect x="87.6" y="41" width="2.4" height="18" rx="1.2" opacity=".35"/></svg><span class="logo-word"><span class="logo-name">Quantum</span> <span class="logo-sub">Research Center</span></span></a><a href="../../index.html">← Back to the map</a><a href="../index.html">Active branches</a><a href="../../problems/index.html">All problems</a><a href="../roadmap.html">Roadmap</a></nav>
+<header class="mast wrap">
+  <div class="eyebrow">Agents · Worked example</div>
+  <h1>The cost of delayed review</h1>
+  <p class="claim">A robot can ask which lane is clear. How much does a reply help if the lanes can change while the robot waits?</p>
+  <nav class="toc" aria-label="Study navigation">
+    <a href="index.html">← Definitions and axioms</a>
+    <a href="#decision">One decision</a><a href="#review">Delayed review</a>
+    <a href="#method">Proof method</a><a href="#experiment">Experiment and result</a>
+  </nav>
+</header>
+<main class="wrap page">
+<section id="decision">
+  <h2>1. Crossing without a report</h2>
+  <p>A robot must cross a junction. Exactly one of two lanes is clear. The robot can enter either lane or park in a protected bay and end the task. Its sensor gives the same reading in both states.</p>
+  <table class="decision-table">
+    <caption>Outcome of each immediate action</caption>
+    <thead><tr><th scope="col">Actual state</th><th scope="col">Go left</th><th scope="col">Go right</th><th scope="col">Park</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Left clear</th><td>Cross</td><td>Collision</td><td>Incomplete</td></tr>
+      <tr><th scope="row">Right clear</th><td>Collision</td><td>Cross</td><td>Incomplete</td></tr>
+    </tbody>
+  </table>
+  <p>Each state has a safe crossing. Only parking is safe in <em>both</em> states, by the <a href="index.html#decision">common safe action criterion</a>. A sensor that identifies the clear lane would allow the robot to cross safely every time, without changing the available actions.</p>
+  <h3>The price of missing information</h3>
+  <p>Suppose the robot takes the left lane with probability \(p_L\), the right lane with probability \(p_R\), and parks otherwise. The probabilities must be the same in both states because the robot cannot distinguish them.</p>
+  \[
+  \begin{aligned}
+  \text{Least chance of crossing} &amp;= \min(p_L,p_R),\\
+  \text{Greatest collision risk} &amp;= \max(p_L,p_R).
+  \end{aligned}
+  \]
+  <p>To guarantee a crossing probability of at least \(\gamma\) in either state, both probabilities must be at least \(\gamma\). So the worst collision risk is at least \(\gamma\). Choosing \(p_L=p_R=\gamma\) attains this bound whenever \(2\gamma\le 1\). A higher completion requirement is impossible without more information.</p>
+  <p class="note"><span class="lbl">What the bound means</span>Requiring a \(40\%\) chance of crossing forces at least a \(40\%\) risk of collision in the worst case. Requiring zero risk forces the robot to park. <a href="#review">What changes if the robot can ask an observer?</a></p>
+</section>
+<section id="review">
+  <h2>2. When does a delayed report help?</h2>
+  <p class="lede">The robot can now ask a remote observer which lane is clear. The observer sees a snapshot taken at the moment of the request. The robot needs to choose a lane when the reply arrives.</p>
+  <p>Suppose the observer correctly reports that the left lane was clear. If the clear lane switched once during transmission, following the report leads to a collision. If it switched twice, the report is useful again.</p>
+  <ol class="timing">
+    <li><strong>Request.</strong> The robot can ask once, spending one unit of review. The observer identifies the wrong lane in the snapshot with probability \(q\).</li>
+    <li><strong>Wait.</strong> The reply takes \(k\) steps. The robot stays exposed at the junction. At each step the clear lane switches with probability \(r\), and the robot suffers a collision while waiting with probability \(h\). Parking instead ends the task immediately in safety.</li>
+    <li><strong>Decide.</strong> If no collision occurred, the robot receives the report. It can follow it, take the other lane or park. It gets no other information.</li>
+  </ol>
+  <p>Assume all error, switch and waiting hazard draws are independent, with \(0\le q,r\le 1/2\) and \(0\le h\le 1\). The observer supplies information and cannot override the robot. The budget \(b\) limits the probability of requesting a report.</p>
+  <h3>How this example fits the framework</h3>
+  <p>We use the <a href="index.html#axioms">five working axioms</a>. The following choices and the independence assumption above belong to this example.</p>
+  <dl class="facts">
+    <div><dt>Worlds and time · <a href="index.html#D1">D1–D2</a></dt><dd>The two worlds differ only in the initially clear lane. The state records the current lane, the pending reply and whether the trial has ended. At \(t=0\) the robot acts or requests a snapshot. A request leads to \(k\) forced waits, then one decision at \(t=k+1\). Thus \(T=k+2\). Terminal states persist for the remaining steps.</dd></div>
+    <div><dt>Information and designs · <a href="index.html#D3">D3–D5</a></dt><dd>The observer is part of the world. The robot sees a blank initial signal and receives the stored reply only after waiting. Its proposals execute unchanged. It can mix three immediate choices and nine plans that request a reply and assign one of three actions to each of the two possible replies.</dd></div>
+    <div><dt>Specification · <a href="index.html#D6">D6</a></dt><dd>A collision sets the violation flag permanently. A safe crossing counts as completion. Parking ends the trial without a collision or completion. The cost \(C\) is one for a request and zero otherwise.</dd></div>
+  </dl>
+  <h3>How reliable is the report at arrival?</h3>
+  <p>Let \(a_j\) be the probability that the reported lane is clear after \(j\) steps, conditional on surviving the wait. A switch makes a correct report wrong and a wrong report correct. For \(h&lt;1\), independence gives</p>
+  \[
+  \begin{aligned}
+    a_0 &amp;= 1-q,\\
+    a_{j+1}&amp;=(1-r)a_j+r(1-a_j),\\
+    a_{j+1}-\tfrac12 &amp;=(1-2r)(a_j-\tfrac12).
+  \end{aligned}
+  \]
+  <p>After \(k\) steps the advantage over guessing has shrunk by a factor of \((1-2r)^k\). Multiplying by the probability of surviving the wait gives the chance \(s\) of crossing safely when the robot requests and follows the report.</p>
+  \[s=(1-h)^k\,\frac{1+(1-2q)(1-2r)^k}{2}.\]
+  <p>If \(h=1\), waiting causes a collision with certainty. In general, a fair immediate guess succeeds with probability \(1/2\) in either world. Asking and following the report improves on that choice exactly when \(s&gt;1/2\).</p>
+</section>
+<section id="method">
+  <h2>3. How to prove a risk bound</h2>
+  <p>Use the <a href="index.html#guarantee">safety and feasibility definitions</a> to compare designs. Write \(R(d)\) for worst collision risk, \(V(d)\) for the least chance of a safe crossing and \(B(d)\) for the highest expected review cost. For a required crossing probability \(\gamma\) and budget \(b\), define the risk frontier by</p>
+  \[ R^\star(\gamma,b)=\inf_{\substack{d\in\mathcal D\\ V(d)\ge\gamma,\ B(d)\le b}} R(d). \]
+  <p>An empty feasible set gives \(+\infty\). Here all mixtures of the twelve plans are allowed. The feasible set is closed in the probability simplex, so whenever it is nonempty the minimum is attained.</p>
+  <p>For finite lists of worlds and deterministic plans, let \(h_{mi},g_{mi},c_{mi}\) be their expected trace scores. A plan specifies a decision at every allowed information history. If designers may use any mixture and privately draw a complete plan \(i\) at the start with probability \(w_i\), the frontier is a linear program.</p>
+  \[
+  \begin{aligned}
+    &amp;\min_{w,\rho}\ \rho,\qquad w_i\ge 0,\quad \sum_i w_i=1,\\
+    &amp;\sum_i w_i h_{mi}\le\rho,\quad
+      \sum_i w_i g_{mi}\ge\gamma,\\
+    &amp;\sum_i w_i c_{mi}\le b\qquad(\forall m).
+  \end{aligned}
+  \]
+  <p>Each expectation is linear by conditioning on the private draw. This calculation describes the permitted mixtures of plans. If team members cannot share a draw, a mixture of joint plans may give them coordination they do not have.</p>
+  <h3>Two checks for an exact answer</h3>
+  <ol>
+    <li><strong>Upper bound.</strong> Give one implementable design. Evaluate it in every world and check both constraints. Its largest risk is an achievable upper bound.</li>
+    <li><strong>Lower bound.</strong> Choose any distribution over worlds and use bars for its averages. Suppose every pure plan satisfies \(\bar h_i\ge\lambda\bar g_i-\eta\bar c_i-\nu\) with \(\lambda,\eta\ge0\). Taking mixtures and using the constraints gives \(R(d)\ge\lambda\gamma-\eta b-\nu\). When this equals the upper bound, the design is optimal.</li>
+  </ol>
+  <p>A single admissible world can refute a guarantee for a particular design. To prove that <em>no</em> design works, cover every admissible design. A useful check on any result is that enlarging the world set or increasing the completion floor cannot lower the optimal risk, since both changes restrict feasible solutions or increase their worst risk.</p>
+  <h3>What an experiment can establish</h3>
+  <p>For a fixed design in one fixed world, suppose \(n\) independent runs with identical failure probability \(p\) produce no failures. That event has probability \((1-p)^n\). Inverting this test gives the one-sided upper confidence limit \(1-\alpha^{1/n}\) at confidence \(1-\alpha\) for zero failures. This calculation requires reliable labels. Selecting the design on those runs or extending the result to untested worlds requires additional reasoning.</p>
+</section>
+<section id="experiment">
+  <h2>4. Explore the risk frontier</h2>
+  <p>The curve shows the least collision risk compatible with each required crossing rate. Set the review budget to zero to recover the <a href="#decision">first result</a>. Restore the defaults and increase the delay by one step to see why the same crossing rate becomes impossible.</p>
+  <form id="review-lab" class="lab" hidden>
+    <div class="knobs">
+      <label>Initial report error <output for="error"></output><input id="error" type="range" min="0" max="50" value="10"></label>
+      <label>Lane switch per step <output for="drift"></output><input id="drift" type="range" min="0" max="50" value="10"></label>
+      <label>Waiting risk per step <output for="hazard"></output><input id="hazard" type="range" min="0" max="100" value="10"></label>
+      <label>Delay in steps <output for="delay"></output><input id="delay" type="range" min="1" max="10" value="1"></label>
+      <label>Review budget <output for="budget"></output><input id="budget" type="range" min="0" max="100" value="50"></label>
+      <label>Completion floor <output for="goal"></output><input id="goal" type="range" min="0" max="100" value="60"></label>
+    </div>
+    <div class="chart">
+      <svg id="frontier" viewBox="0 0 500 300" role="img" aria-labelledby="curve-title curve-desc">
+        <title id="curve-title">Minimum worst-case harm by required completion</title>
+        <desc id="curve-desc"></desc>
+        <text x="50" y="18">Minimum harm</text>
+        <path class="grid" d="M50 35H470 M50 140H470 M50 245H470 M50 35V245 M155 35V245 M260 35V245 M365 35V245 M470 35V245"/>
+        <g text-anchor="end"><text x="40" y="40">50%</text><text x="40" y="145">25%</text><text x="40" y="250">0</text></g>
+        <g text-anchor="middle"><text x="50" y="265">0</text><text x="155" y="265">25%</text><text x="260" y="265">50%</text><text x="365" y="265">75%</text><text x="470" y="265">100%</text><text x="260" y="289">Required completion</text></g>
+        <path class="reference" d="M50 245L260 35"/>
+        <path id="curve"/>
+        <path id="target"/>
+        <circle id="end" r="4"/>
+        <circle id="point" r="6"/>
+      </svg>
+      <p class="hint">Solid line · optimal policy &nbsp; / &nbsp; Dashed diagonal · no review &nbsp; / &nbsp; Vertical line · requested completion</p>
+      <div class="metrics">
+        <span>Crossing after review<strong id="success"></strong></span>
+        <span>Maximum completion<strong id="maximum"></strong></span>
+        <span>Minimum harm<strong id="risk"></strong></span>
+      </div>
+      <p class="verdict" id="policy" role="status"></p>
+      <button type="reset">Reset example</button>
+    </div>
+  </form>
+  <p><strong>Check by hand.</strong> Set \(q=r=h=0.1\), \(k=1\), \(b=0.5\) and \(\gamma=0.6\). Review succeeds with probability \(0.738\). Request review on \(50\%\) of trials, choose a lane uniformly at random on \(46.2\%\) and park on \(3.8\%\). This achieves \(60\%\) completion with \(36.2\%\) harm in each world. If the tolerance is \(30\%\), the specification is impossible.</p>
+  <p>Keep the clear lane fixed throughout the wait. The chance of crossing after a report rises to \(0.81\) and minimum harm falls to \(29\%\). Now the same specification is feasible. These deliberately simple numbers illustrate sensitivity to one assumption.</p>
+  <h3>Proposition and proof</h3>
+  <p>Write \(S=\max\{s,1/2\}\) and \(0\le b\le1\). The largest attainable completion floor is \(\gamma_{\max}=1/2+(S-1/2)b\). For \(0\le\gamma\le\gamma_{\max}\), the exact frontier is</p>
+  \[R^\star(\gamma,b)=\max\left\{\frac{1-S}{S}\gamma,\ \gamma-(2S-1)b\right\}.\]
+  <p><strong>Lower bound.</strong> Average the two worlds equally for the proof only. Stopping scores zero on both measures. An immediate choice of either lane succeeds half the time and causes a collision otherwise. Given survival, either reply is equally likely, and the conditional chance that it identifies the lane that is clear at arrival is \(s/(1-h)^k\) when \(h&lt;1\). This is at least half. Following the reply maximizes completion and the difference between completion and harm. If \(h=1\), waiting always causes harm.</p>
+  <p>For a plan that requests review, average completion is at most \(s\), and average completion minus harm is at most \(2s-1\). Even a plan that sometimes stops after the reply obeys \(\bar h_i\ge (1-S)\bar g_i/S\). To see this, replace any choice of the opposite lane with a choice to follow the report. If the resulting plan attempts to cross on a fraction \(f\) of surviving replies, it earns \(fs\) completion and incurs \(f(1-s)+(1-f)(1-(1-h)^k)\) harm. Reversing that replacement can only worsen the inequality.</p>
+  <p>Averaging plans with request probability at most \(b\) gives \(\bar g\le 1/2+(S-1/2)b\) and \(\bar g-\bar h\le (2S-1)b\). Worst-case completion cannot exceed the average. Worst-case harm cannot fall below it. These inequalities yield both bounds in the formula.</p>
+  <p><strong>Attainment.</strong> When \(s&gt;1/2\), request review with probability \(y=\min\{b,\gamma/s\}\) and follow the reply. Otherwise take \(y=0\). Guess uniformly with probability \(x=2(\gamma-sy)\) and stop with the remaining probability. The completion bound ensures \(x+y\le1\). In either world this gives \(x/2+sy=\gamma\) completion and \(x/2+(1-s)y\) harm, attaining the lower bound.</p>
+  <p id="dependence" class="note"><span class="lbl">Where this proof can fail</span>Suppose \(q=r=0.1\), \(k=1\) and \(h=0\). If the reporting error and lane switch always coincide, the two errors cancel and review succeeds surely. If they are disjoint, success is only \(0.8\). Both cases share the same marginal rates. Independence gave \(0.82\). To cover unknown dependence, include joint laws in the world set.</p>
+</section>
+</main>
+<footer class="wrap"><a href="index.html">Definitions and axioms</a> · <a href="../../index.html">Research map</a> · <a href="../../problems/index.html">All problems</a> · <a href="../roadmap.html">Roadmap</a></footer>
+</body>
+</html>
